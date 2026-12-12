@@ -9,7 +9,7 @@
 :root{--bg:#102319;--panel:#203a2b;--green:#a9d88e;--gold:#e8d69d;--text:#f1f5e9}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 50% 0%,#365b3b,transparent 55%),linear-gradient(160deg,#182f22,#0b1812 85%);overflow-x:hidden}
-.game{width:100%;max-width:650px;margin:auto}
+.game{width:100%;max-width:560px;margin:auto}
 .energy-panel{background:linear-gradient(110deg,#294832,#1c3425);border:1px solid #a9d88e40;border-radius:14px;padding:10px 13px;margin-bottom:12px}
 .energy-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:7px}
 .energy-number{color:var(--gold);font-weight:800;font-size:14px}
@@ -24,14 +24,14 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .setting-row input[type=checkbox]{width:19px;height:19px;accent-color:#9bcf91}
 .setting-row input[type=range]{width:110px;accent-color:#9bcf91}
 .board-section{background:linear-gradient(145deg,#263f2e,#172a20);border:1px solid #a9d88e35;border-radius:18px;padding:9px;box-shadow:0 12px 30px #0004}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;touch-action:none;user-select:none;-webkit-user-select:none}
 .cell{position:relative;min-width:0;aspect-ratio:1;border:1px solid #ffffff13;border-radius:11px;background:linear-gradient(145deg,#1b3022,#14251b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .cell.empty{background:#102219;border:1px solid #ffffff0b}
 .cell.dragging{opacity:.18}
 .cell.drag-over{border:2px solid #c3efa2;background:#405e3d;box-shadow:0 0 18px #a4d78b88;transform:scale(.96)}
-.creature{font-size:clamp(23px,7vw,38px);line-height:1.15;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
-.creature-name{font-size:clamp(7px,1.8vw,10px);color:#d7e5cf;font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap;pointer-events:none}
-.level{position:absolute;top:3px;left:4px;font-size:8px;font-weight:900;color:#263627;background:#d6dfa7;border-radius:10px;padding:2px 5px;pointer-events:none}
+.creature{font-size:clamp(20px,6vw,34px);line-height:1.15;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
+.creature-name{font-size:clamp(6px,1.6vw,9px);color:#d7e5cf;font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap;pointer-events:none}
+.level{position:absolute;top:3px;left:3px;font-size:7px;font-weight:900;color:#263627;background:#d6dfa7;border-radius:10px;padding:2px 5px;pointer-events:none}
 
 /* Objek yang diseret: hanya objeknya saja, tanpa kotak */
 .drag-ghost{position:fixed;z-index:99999;pointer-events:none;font-size:46px;line-height:1;transform:translate(-50%,-50%) scale(1.25);filter:drop-shadow(0 8px 8px #000a);will-change:left,top}
@@ -40,7 +40,12 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .box-card{min-width:0;border:1px solid #bca96c55;border-radius:16px;padding:12px 8px;background:linear-gradient(110deg,#354b32,#293d2d,#253629);color:var(--text);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .box-card:active{transform:scale(.97)}
-.box-card.cooling{filter:grayscale(.5) brightness(.78)}
+.box-card.cooling{cursor:default}
+/* Angka kuota disembunyikan (logika tetap jalan), diganti tirai gelap cooldown */
+.box-quota{display:none}
+.box-thumb{position:relative}
+.cooldown-veil{position:absolute;left:0;right:0;bottom:0;height:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#000000a8,#0000008c)}
+.cooldown-veil::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#ffffff40}
 .box-thumb{width:76px;height:76px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);border:1px solid #e9d99c55;overflow:hidden}
 .box-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .box-thumb .fallback{font-size:42px;pointer-events:none}
@@ -63,7 +68,13 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 @keyframes particleFly{to{opacity:0;transform:translate(var(--x),var(--y)) scale(0)}}
 .merge-flash{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:#d9ffad;box-shadow:0 0 35px 20px #a9ef82aa;animation:flash .45s ease-out forwards}
 @keyframes flash{from{opacity:1;transform:scale(.1)}to{opacity:0;transform:scale(2.5)}}
-@media(min-width:600px){body{padding:20px}.board{gap:9px}.board-section{padding:13px}.cell{border-radius:14px}}
+/* Hint: dua benda yang bisa digabung bergerak saling mendekat dan menyala */
+.cell.hint{border-color:#f3e08a;animation:hintGlow 1s ease-in-out infinite;z-index:2}
+.cell.hint .creature{animation:hintNudge 1s ease-in-out infinite}
+@keyframes hintGlow{0%,100%{box-shadow:0 0 0 1px #f3e08a66,0 0 8px #f3e08a44}50%{box-shadow:0 0 0 2px #f3e08acc,0 0 22px #f3e08aaa}}
+@keyframes hintNudge{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--hx,0px),var(--hy,0px)) scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.cell.hint .creature{animation:none}}
+@media(min-width:600px){body{padding:20px}.board{gap:7px}.board-section{padding:13px}.cell{border-radius:14px}}
 @media(max-width:360px){body{padding:8px}.board{gap:5px}.board-section{padding:7px}.cell{border-radius:9px}.box-thumb{width:62px;height:62px}}
 </style>
 </head>
@@ -98,21 +109,23 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 <section class="boxes">
  <button class="box-card" id="beastBox" data-type="beast">
   <span class="box-thumb">
+   <span class="cooldown-veil"></span>
    <img src="assets/box-beast.png" alt="Beast Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
    <span class="fallback" style="display:none">🐲</span>
   </span>
   <span class="box-name">Beast Box</span>
-  <span class="box-quota" id="beastQuota">70 / 70</span>
+  <span class="box-quota" id="beastQuota" hidden>70 / 70</span>
   <span class="box-cost">⚡ 1</span>
  </button>
 
  <button class="box-card" id="natureBox" data-type="nature">
   <span class="box-thumb">
+   <span class="cooldown-veil"></span>
    <img src="assets/box-nature.png" alt="Nature Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
    <span class="fallback" style="display:none">🌿</span>
   </span>
   <span class="box-name">Nature Box</span>
-  <span class="box-quota" id="natureQuota">70 / 70</span>
+  <span class="box-quota" id="natureQuota" hidden>70 / 70</span>
   <span class="box-cost">⚡ 1</span>
  </button>
 </section>
@@ -120,7 +133,7 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 <div class="stats">
  <span>Summon: <strong id="summonCount">0</strong></span>
  <span>Merge: <strong id="mergeCount">0</strong></span>
- <span>🌱 <strong id="boardCount">0/25</strong></span>
+ <span>🌱 <strong id="boardCount">0/42</strong></span>
 </div>
 </main>
 
@@ -163,7 +176,13 @@ const TYPES=["beast","nature"];
 
 const MAX_ENERGY=1000;
 const REGEN_TIME=30000;
-const SIZE=25;
+const COLS=6;
+const ROWS=7;
+const SIZE=COLS*ROWS;   // papan 6 x 7 = 42 kotak
+const HINT_DELAY=10000; // diam sekian ms -> pasangan yang bisa digabung menyala
+// peluang level benda yang keluar dari box (sisanya otomatis level 3)
+const LEVEL1_CHANCE=0.70;
+const LEVEL2_CHANCE=0.25;
 const MAX_SUMMONS=70;   // kuota summon PER BOX
 const COOLDOWN=60000;   // cooldown PER BOX (ms)
 const SAVE_KEY="mythic_merge_save";
@@ -204,7 +223,17 @@ function cleanBox(b){
 function loadGame(){
  try{
   const d=JSON.parse(localStorage.getItem(SAVE_KEY));
-  if(!d||!Array.isArray(d.cells)||d.cells.length!==SIZE)return freshState();
+  if(!d||!Array.isArray(d.cells))return freshState();
+
+  let rawCells=d.cells;
+  if(rawCells.length===25){
+   // save lama (papan 5x5) -> pindahkan ke papan baru tanpa mengubah posisi baris/kolom
+   const moved=Array(SIZE).fill(null);
+   rawCells.forEach((it,i)=>{moved[Math.floor(i/5)*COLS+(i%5)]=it;});
+   rawCells=moved;
+  }else if(rawCells.length!==SIZE){
+   return freshState();
+  }
 
   let boxes;
   if(d.boxes){
@@ -218,7 +247,7 @@ function loadGame(){
   return {
    energy:Math.max(0,Math.min(MAX_ENERGY,Number(d.energy)||0)),
    lastEnergyAt:Number(d.lastEnergyAt)||Date.now(),
-   cells:d.cells.map(item=>{
+   cells:rawCells.map(item=>{
     if(!item||!Number.isFinite(Number(item.level)))return null;
     return {
      type:item.type==="nature"?"nature":"beast",
@@ -253,6 +282,29 @@ function refreshQuota(){
  });
 }
 
+/* Tirai gelap menutupi gambar box, lalu pelan-pelan hilang dari atas ke bawah
+   selama COOLDOWN. Dijalankan lewat transisi CSS supaya halus. */
+function syncVeil(veil,cdEnd){
+ if(!veil||veil.dataset.cd===String(cdEnd))return;
+ veil.dataset.cd=String(cdEnd);
+
+ const remain=Math.max(0,cdEnd-Date.now());
+ const pct=Math.min(100,remain/COOLDOWN*100);
+
+ veil.style.transition="none";
+ veil.style.height=pct+"%";
+ void veil.offsetHeight;
+ veil.style.transition="height "+remain+"ms linear";
+ veil.style.height="0%";
+}
+
+function clearVeil(veil){
+ if(!veil||!veil.dataset.cd)return;
+ delete veil.dataset.cd;
+ veil.style.transition="none";
+ veil.style.height="0%";
+}
+
 function updateBoxUI(){
  refreshQuota();
 
@@ -261,13 +313,17 @@ function updateBoxUI(){
   const card=$(type+"Box");
   const text=$(type+"Quota");
 
+  const veil=card.querySelector(".cooldown-veil");
+
   if(b.cd){
    const sec=Math.max(0,Math.ceil((b.cd-Date.now())/1000));
-   text.textContent="Cooldown · "+sec+"s";
+   text.textContent="Cooldown · "+sec+"s";   // tersembunyi (CSS)
    card.classList.add("cooling");
+   syncVeil(veil,b.cd);
   }else{
-   text.textContent=(MAX_SUMMONS-b.used)+" / "+MAX_SUMMONS;
+   text.textContent=(MAX_SUMMONS-b.used)+" / "+MAX_SUMMONS;   // tersembunyi (CSS)
    card.classList.remove("cooling");
+   clearVeil(veil);
   }
  });
 }
@@ -310,6 +366,62 @@ function updateEnergy(){
  updateBoxUI();
 }
 
+/* ---------- Hint merge ---------- */
+let lastActionAt=Date.now();
+let hintPair=null;
+
+function noteActivity(){
+ lastActionAt=Date.now();
+
+ if(hintPair){
+  hintPair=null;
+  document.querySelectorAll(".cell.hint").forEach(el=>{
+   el.classList.remove("hint");
+   el.style.removeProperty("--hx");
+   el.style.removeProperty("--hy");
+  });
+ }
+}
+
+// cari dua benda sejenis dengan level sama (level terendah dulu)
+function findMergePair(){
+ const groups={};
+
+ game.cells.forEach((it,i)=>{
+  if(!it||it.level>=12)return;
+  const key=it.type+":"+it.level;
+  (groups[key]=groups[key]||[]).push(i);
+ });
+
+ let best=null;
+ Object.keys(groups).forEach(key=>{
+  const list=groups[key];
+  if(list.length<2)return;
+  const level=Number(key.split(":")[1]);
+  if(!best||level<best.level)best={level,a:list[0],b:list[1]};
+ });
+
+ return best?[best.a,best.b]:null;
+}
+
+function checkHint(){
+ if(hintPair||dragData)return;
+ if(Date.now()-lastActionAt<HINT_DELAY)return;
+
+ const pair=findMergePair();
+ if(pair){
+  hintPair=pair;
+  render();
+ }
+}
+
+function randomSummonLevel(){
+ const r=Math.random();
+ if(r<LEVEL1_CHANCE)return 1;
+ if(r<LEVEL1_CHANCE+LEVEL2_CHANCE)return 2;
+ return 3;
+}
+
 function getItem(type,level){
  return collections[type][Math.min(level-1,collections[type].length-1)];
 }
@@ -325,6 +437,17 @@ function render(){
   cell.className="cell"+(!item?" empty":"")+(animatedSlot===index?" summoning":"");
   cell.dataset.index=index;
 
+  if(hintPair&&hintPair.includes(index)){
+   const other=hintPair[0]===index?hintPair[1]:hintPair[0];
+   const dx=(other%COLS)-(index%COLS);
+   const dy=Math.floor(other/COLS)-Math.floor(index/COLS);
+   const len=Math.hypot(dx,dy)||1;
+
+   cell.classList.add("hint");
+   cell.style.setProperty("--hx",(dx/len*9).toFixed(1)+"px");
+   cell.style.setProperty("--hy",(dy/len*9).toFixed(1)+"px");
+  }
+
   if(item){
    const info=getItem(item.type,item.level);
    cell.innerHTML=
@@ -338,7 +461,7 @@ function render(){
 
  $("summonCount").textContent=game.summons;
  $("mergeCount").textContent=game.merges;
- $("boardCount").textContent=game.cells.filter(Boolean).length+"/25";
+ $("boardCount").textContent=game.cells.filter(Boolean).length+"/"+SIZE;
 }
 
 function showNotice(message){
@@ -381,8 +504,9 @@ function summon(type){
  }
 
  game.energy--;
- game.cells[slot]={type,level:1};
+ game.cells[slot]={type,level:randomSummonLevel()};
  game.summons++;
+ noteActivity();
  box.used++;
 
  if(box.used>=MAX_SUMMONS){
@@ -434,6 +558,7 @@ board.addEventListener("pointerdown",event=>{
  if(!cell||dragData)return;
 
  const from=Number(cell.dataset.index);
+ noteActivity();
  if(!game.cells[from])return;
 
  dragData={
@@ -499,6 +624,7 @@ document.addEventListener("pointerup",event=>{
 });
 
 function cleanupDrag(){
+ lastActionAt=Date.now();
  if(dragGhost){
   dragGhost.remove();
   dragGhost=null;
@@ -515,6 +641,7 @@ document.addEventListener("pointercancel",cleanupDrag);
 
 /* ---------- Merge ---------- */
 function moveOrMerge(from,to){
+ noteActivity();
  const a=game.cells[from];
  const b=game.cells[to];
 
@@ -923,7 +1050,16 @@ setInterval(()=>{
  }else{
   updateEnergy();
  }
+
+ checkHint();
 },1000);
+
+// setelah tab kembali aktif, selaraskan ulang tirai cooldown
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)return;
+ document.querySelectorAll(".cooldown-veil").forEach(v=>delete v.dataset.cd);
+ updateBoxUI();
+});
 
 </script>
 </body>
