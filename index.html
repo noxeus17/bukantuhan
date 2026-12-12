@@ -3,294 +3,282 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101329">
-<title>Mythic Merge</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#10291f">
+<title>Enchanted Forest</title>
 
 <style>
-* { box-sizing: border-box; }
+:root {
+  --bg:#101e19;
+  --panel:#1b3026;
+  --panel2:#243c2d;
+  --green:#9bcf91;
+  --gold:#e7d49a;
+  --text:#f0f3e8;
+  --muted:#9eaf9e;
+}
+
+* {box-sizing:border-box}
 
 body {
-  margin: 0;
-  padding: 18px 12px;
-  min-height: 100vh;
-  background: radial-gradient(ellipse at top, #414477, #171a36 55%, #0d1022);
-  color: #f5f3ff;
-  font-family: Inter, system-ui, sans-serif;
+  margin:0;
+  min-height:100vh;
+  padding:12px;
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% 0%,#34543c 0%,transparent 48%),
+    linear-gradient(160deg,#182e23,#0b1814 75%);
+  overflow-x:hidden;
 }
 
 .game {
-  width: 100%;
-  max-width: 720px;
-  margin: auto;
+  width:100%;
+  max-width:650px;
+  margin:auto;
 }
 
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
+/* ENERGY */
+
+.energy-panel {
+  background:linear-gradient(110deg,#263e2d,#1b3026);
+  border:1px solid #9bcf9140;
+  border-radius:14px;
+  padding:10px 13px;
+  margin-bottom:13px;
+  box-shadow:0 5px 20px #0003;
 }
 
-header h1 {
-  font-size: 21px;
-  margin: 0;
+.energy-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:7px;
+  font-size:12px;
 }
 
-header small {
-  color: #ffd477;
-  letter-spacing: 2px;
+.energy-number {
+  color:#e9d99c;
+  font-weight:800;
+  font-size:14px;
 }
 
-.panel {
-  background: #202644;
-  border: 1px solid #ffffff20;
-  border-radius: 20px;
-  padding: 16px;
-  margin-bottom: 15px;
-}
-
-.hero {
-  background: linear-gradient(120deg,#35345f,#222b4c,#34475a);
-}
-
-.hero h2 {
-  margin: 0 0 7px;
-}
-
-.hero p {
-  color: #c5c9e2;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.energy-line {
-  display: flex;
-  justify-content: space-between;
-  font-size: 13px;
-  margin: 15px 0 8px;
-}
-
-#energyText {
-  color: #ffd477;
-  font-weight: bold;
-}
-
-.bar {
-  height: 10px;
-  background: #ffffff20;
-  border-radius: 20px;
-  overflow: hidden;
+.energy-bar {
+  height:7px;
+  border-radius:20px;
+  background:#0c1b14;
+  overflow:hidden;
 }
 
 #energyBar {
-  height: 100%;
-  width: 100%;
-  background: linear-gradient(90deg,#f7b84e,#ffe7a0);
-  transition: width .3s;
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,#80b77c,#d4e9a0);
+  border-radius:20px;
+  transition:width .3s;
 }
 
-.energy-info {
-  display: flex;
-  justify-content: space-between;
-  color: #aeb5d4;
-  font-size: 10px;
-  margin-top: 8px;
+.energy-bottom {
+  display:flex;
+  justify-content:space-between;
+  font-size:9px;
+  color:#a9bea7;
+  margin-top:6px;
 }
 
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin: 20px 3px 10px;
-  font-size: 13px;
-  font-weight: bold;
-  letter-spacing: 1px;
-}
+/* BOARD */
 
-.section-title span {
-  color: #aeb5d4;
-  font-weight: normal;
-  letter-spacing: 0;
+.board-section {
+  background:linear-gradient(145deg,#243b2d,#17291f);
+  border:1px solid #9bcf9130;
+  border-radius:18px;
+  padding:9px;
+  box-shadow:0 12px 30px #0004;
 }
 
 .board {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 7px;
-  background: #191e38;
-  padding: 10px;
-  border: 1px solid #ffffff20;
-  border-radius: 18px;
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
 }
 
 .cell {
-  aspect-ratio: 1;
-  min-width: 0;
-  border: 1px solid #ffffff15;
-  border-radius: 12px;
-  background: #11172c;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  cursor: pointer;
-  padding: 2px;
-  user-select: none;
-  touch-action: manipulation;
+  position:relative;
+  min-width:0;
+  aspect-ratio:1;
+  border:1px solid #ffffff10;
+  border-radius:11px;
+  background:linear-gradient(145deg,#15281e,#1b3025);
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:2px;
+  overflow:hidden;
+  transition:border .12s,background .12s;
+  touch-action:none;
+  -webkit-tap-highlight-color:transparent;
 }
 
 .cell.empty {
-  border-style: dashed;
+  background:#102219;
+  border:1px solid #ffffff0b;
 }
 
-.cell.selected {
-  border: 2px solid #ffd477;
-  background: #493b4a;
+.cell.dragging {
+  opacity:.35;
+  transform:scale(.94);
 }
 
 .cell.drag-over {
-  border: 2px solid #76e6c2;
+  border:2px solid #b8e5a1;
+  background:#405e3d;
+  box-shadow:0 0 16px #a4d78b66;
 }
 
 .creature {
-  font-size: clamp(22px, 6vw, 35px);
+  font-size:clamp(23px,7vw,38px);
+  line-height:1.15;
+  pointer-events:none;
+  filter:drop-shadow(0 4px 4px #0006);
 }
 
 .creature-name {
-  font-size: clamp(7px, 1.8vw, 10px);
-  overflow: hidden;
-  max-width: 100%;
-  white-space: nowrap;
+  font-size:clamp(7px,1.8vw,10px);
+  color:#d7e5cf;
+  font-weight:700;
+  max-width:100%;
+  overflow:hidden;
+  white-space:nowrap;
+  pointer-events:none;
 }
 
 .level {
-  position: absolute;
-  top: 3px;
-  left: 4px;
-  background: #ffe7a6;
-  color: #29213a;
-  font-size: 8px;
-  font-weight: bold;
-  padding: 2px 4px;
-  border-radius: 10px;
+  position:absolute;
+  top:3px;
+  left:4px;
+  font-size:8px;
+  font-weight:900;
+  color:#263627;
+  background:#d6dfa7;
+  border-radius:10px;
+  padding:2px 5px;
+  pointer-events:none;
 }
 
-.hint {
-  text-align: center;
-  color: #aeb5d1;
-  font-size: 10px;
-  margin: 12px 2px 2px;
-  line-height: 1.5;
-}
+/* PANDORA */
 
 .pandora {
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  background: linear-gradient(110deg,#5a3d39,#302747,#25304a);
-  border: 1px solid #e8b65b66;
-  border-radius: 18px;
-  padding: 13px;
-  margin-top: 15px;
+  margin-top:12px;
+  padding:10px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border-radius:16px;
+  border:1px solid #bca96c55;
+  background:linear-gradient(110deg,#354632,#293d2d,#253629);
+  box-shadow:0 8px 22px #0003;
 }
 
-.box-art {
-  width: 76px;
-  height: 76px;
-  flex-shrink: 0;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  font-size: 43px;
-  background: radial-gradient(circle,#ffdd8c,#b56c43 70%,#633c4a);
-  cursor: pointer;
+.pandora-art {
+  width:65px;
+  height:65px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  font-size:37px;
+  background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);
+  border:1px solid #e9d99c55;
+  cursor:pointer;
+  user-select:none;
 }
 
 .pandora-info {
-  flex: 1;
-  min-width: 0;
+  flex:1;
+  min-width:0;
 }
 
-.pandora h3 {
-  margin: 0 0 5px;
-  font-size: 15px;
-}
-
-.pandora p {
-  margin: 0;
-  color: #d0c7d9;
-  font-size: 11px;
-  line-height: 1.5;
-}
-
-button {
-  font-family: inherit;
+.pandora-name {
+  font-size:13px;
+  font-weight:800;
+  color:#f0e5bd;
+  margin-bottom:7px;
 }
 
 .summon {
-  margin-top: 10px;
-  border: 0;
-  border-radius: 10px;
-  padding: 10px 13px;
-  background: linear-gradient(135deg,#ffe29a,#e8a94e);
-  color: #3c2a26;
-  font-size: 11px;
-  font-weight: 900;
-  cursor: pointer;
+  border:0;
+  border-radius:9px;
+  padding:9px 13px;
+  background:linear-gradient(135deg,#dce6a8,#a8c78b);
+  color:#263b29;
+  font-size:10px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.summon:active,.pandora-art:active {
+  transform:scale(.95);
 }
 
 .summon:disabled {
-  opacity: .4;
-  cursor: not-allowed;
+  opacity:.4;
 }
+
+/* SMALL DETAILS */
 
 .stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 14px;
+  display:flex;
+  justify-content:space-between;
+  padding:12px 4px;
+  color:#a7bca5;
+  font-size:10px;
 }
 
-.stat {
-  background: #191e38;
-  border: 1px solid #ffffff18;
-  border-radius: 15px;
-  padding: 13px;
-}
-
-.stat small {
-  color: #aeb5d4;
-  font-size: 10px;
-}
-
-.stat strong {
-  display: block;
-  font-size: 20px;
-  margin: 5px 0;
+.stats strong {
+  color:#e3dda9;
+  font-size:12px;
 }
 
 .notice {
-  text-align: center;
-  color: #f4d48d;
-  font-size: 11px;
-  margin: 15px 0;
+  position:fixed;
+  left:50%;
+  bottom:22px;
+  transform:translateX(-50%) translateY(15px);
+  background:#344c35;
+  color:#edf5d9;
+  border:1px solid #b9d39b55;
+  border-radius:20px;
+  padding:9px 17px;
+  font-size:11px;
+  opacity:0;
+  pointer-events:none;
+  transition:.2s;
+  white-space:nowrap;
+  z-index:10;
 }
 
-footer {
-  text-align: center;
-  color: #6f7697;
-  font-size: 9px;
-  margin-top: 20px;
+.notice.show {
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+@media(min-width:600px) {
+  body {padding:20px}
+  .board {gap:9px}
+  .board-section {padding:13px}
+  .cell {border-radius:14px}
 }
 
 @media(max-width:360px) {
-  body { padding: 12px 8px; }
-  .board { gap: 5px; padding: 7px; }
-  .cell { border-radius: 9px; }
-  .pandora { gap: 9px; padding: 10px; }
-  .box-art { width: 62px; height: 62px; font-size: 35px; }
+  body {padding:8px}
+  .board {gap:5px}
+  .board-section {padding:7px}
+  .cell {border-radius:9px}
+  .pandora-art {width:58px;height:58px}
 }
 </style>
 </head>
@@ -299,88 +287,55 @@ footer {
 
 <main class="game">
 
-<header>
-  <div>
-    <small>A LITTLE WORLD OF MAGIC</small>
-    <h1>✨ MYTHIC MERGE</h1>
+  <section class="energy-panel">
+    <div class="energy-top">
+      <span>🍃 ⚡ Energi</span>
+      <span class="energy-number">
+        <span id="energyText">1000</span> / 1000
+      </span>
+    </div>
+
+    <div class="energy-bar">
+      <div id="energyBar"></div>
+    </div>
+
+    <div class="energy-bottom">
+      <span>🌿</span>
+      <span id="regenText">Penuh</span>
+    </div>
+  </section>
+
+  <section class="board-section">
+    <div class="board" id="board"></div>
+  </section>
+
+  <section class="pandora">
+    <div class="pandora-art" id="pandoraArt">🎁</div>
+
+    <div class="pandora-info">
+      <div class="pandora-name">🍃 Pandora Box</div>
+      <button class="summon" id="summonBtn">
+        SUMMON · ⚡ 1
+      </button>
+    </div>
+  </section>
+
+  <div class="stats">
+    <span>Summon: <strong id="summonCount">0</strong></span>
+    <span>Merge: <strong id="mergeCount">0</strong></span>
+    <span>🌱 <strong id="boardCount">0/25</strong></span>
   </div>
-  <div>🌙</div>
-</header>
-
-<section class="panel hero">
-  <h2>Welcome, Keeper!</h2>
-  <p>
-    Bangkitkan makhluk ajaib dari Pandora Box.
-    Gabungkan mereka untuk menemukan evolusi yang lebih kuat.
-  </p>
-
-  <div class="energy-line">
-    <span>⚡ Energi</span>
-    <span><b id="energyText">1000</b> / 1000</span>
-  </div>
-
-  <div class="bar">
-    <div id="energyBar"></div>
-  </div>
-
-  <div class="energy-info">
-    <span>+1 setiap 30 detik</span>
-    <span id="regenText">Energi penuh!</span>
-  </div>
-</section>
-
-<div class="section-title">
-  ✨ TAMAN MAKHLUK
-  <span id="boardCount">0 / 25</span>
-</div>
-
-<section class="board" id="board"></section>
-
-<div class="hint">
-  Ketuk satu karakter lalu ketuk karakter lain dengan level sama.
-  Kamu juga bisa menyeret karakter di PC.
-</div>
-
-<section class="pandora">
-  <div class="box-art" id="pandoraArt">🎁</div>
-
-  <div class="pandora-info">
-    <h3>Pandora Box</h3>
-    <p>Setiap kotak menyimpan satu makhluk level 1.</p>
-    <button class="summon" id="summonBtn">
-      BUKA PANDORA ⚡ 1
-    </button>
-  </div>
-</section>
-
-<div class="stats">
-  <div class="stat">
-    <small>TOTAL SUMMON</small>
-    <strong id="summonCount">0</strong>
-    <small>Makhluk dipanggil</small>
-  </div>
-
-  <div class="stat">
-    <small>MERGE BERHASIL</small>
-    <strong id="mergeCount">0</strong>
-    <small>Evolusi ditemukan</small>
-  </div>
-</div>
-
-<div class="notice" id="notice">
-  Petualanganmu dimulai!
-</div>
-
-<footer>MYTHIC MERGE • MAGICAL CREATURE GARDEN</footer>
 
 </main>
 
+<div class="notice" id="notice"></div>
+
 <script>
 
-// ======================================
-// DAFTAR KARAKTER
+// =====================================
+// CREATURE COLLECTION
 // Ganti emoji dengan gambar nanti.
-// ======================================
+// =====================================
 
 const creatures = [
   {name:"Sprout",emoji:"🐣"},
@@ -402,15 +357,18 @@ const REGEN_TIME = 30000;
 const SIZE = 25;
 const SAVE_KEY = "mythic_merge_save";
 
-let selected = -1;
+const $ = id => document.getElementById(id);
+
+let selectedDrag = null;
+let noticeTimer;
 
 function freshState() {
   return {
-    energy: MAX_ENERGY,
-    lastEnergyAt: Date.now(),
-    cells: Array(SIZE).fill(null),
-    summons: 0,
-    merges: 0
+    energy:MAX_ENERGY,
+    lastEnergyAt:Date.now(),
+    cells:Array(SIZE).fill(null),
+    summons:0,
+    merges:0
   };
 }
 
@@ -422,16 +380,17 @@ function loadGame() {
         data.cells.length !== SIZE) return freshState();
 
     return {
-      energy: Math.max(0, Math.min(MAX_ENERGY, Number(data.energy) || 0)),
-      lastEnergyAt: Number(data.lastEnergyAt) || Date.now(),
-      cells: data.cells.map(item =>
+      energy:Math.max(0,Math.min(MAX_ENERGY,Number(data.energy)||0)),
+      lastEnergyAt:Number(data.lastEnergyAt)||Date.now(),
+      cells:data.cells.map(item =>
         item && Number.isFinite(item.level)
-          ? {level: Math.max(1, Math.min(12, item.level))}
+          ? {level:Math.max(1,Math.min(12,item.level))}
           : null
       ),
-      summons: Number(data.summons) || 0,
-      merges: Number(data.merges) || 0
+      summons:Number(data.summons)||0,
+      merges:Number(data.merges)||0
     };
+
   } catch {
     return freshState();
   }
@@ -440,29 +399,35 @@ function loadGame() {
 let game = loadGame();
 
 function saveGame() {
-  localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+  try {
+    localStorage.setItem(SAVE_KEY,JSON.stringify(game));
+  } catch(e) {}
 }
 
-// ======================================
-// REGENERASI ENERGI
-// ======================================
+// =====================================
+// ENERGY
+// =====================================
 
 function regenerate() {
   const now = Date.now();
 
-  if (game.energy >= MAX_ENERGY) {
+  if(game.energy >= MAX_ENERGY) {
     game.energy = MAX_ENERGY;
     game.lastEnergyAt = now;
   } else {
-    const elapsed = Math.max(0, now - game.lastEnergyAt);
-    const gained = Math.floor(elapsed / REGEN_TIME);
+    const elapsed = Math.max(0,now-game.lastEnergyAt);
+    const gained = Math.floor(elapsed/REGEN_TIME);
 
-    if (gained > 0) {
-      game.energy = Math.min(MAX_ENERGY, game.energy + gained);
-      game.lastEnergyAt += gained * REGEN_TIME;
+    if(gained > 0) {
+      game.energy = Math.min(
+        MAX_ENERGY,
+        game.energy+gained
+      );
+
+      game.lastEnergyAt += gained*REGEN_TIME;
     }
 
-    if (game.energy >= MAX_ENERGY) {
+    if(game.energy >= MAX_ENERGY) {
       game.lastEnergyAt = now;
     }
   }
@@ -470,28 +435,48 @@ function regenerate() {
   saveGame();
 }
 
-// ======================================
-// TAMPILAN PAPAN
-// ======================================
+function updateEnergy() {
+  regenerate();
+
+  $("energyText").textContent = game.energy;
+
+  $("energyBar").style.width =
+    (game.energy/MAX_ENERGY*100)+"%";
+
+  if(game.energy >= MAX_ENERGY) {
+    $("regenText").textContent = "Penuh";
+  } else {
+    const remaining = Math.ceil(
+      (REGEN_TIME-(Date.now()-game.lastEnergyAt))/1000
+    );
+
+    $("regenText").textContent =
+      "⚡ "+Math.max(0,remaining)+"s";
+  }
+}
+
+// =====================================
+// CREATURE RENDER
+// =====================================
 
 function getCreature(level) {
-  return creatures[Math.min(level - 1, creatures.length - 1)];
+  return creatures[Math.min(level-1,creatures.length-1)];
 }
 
 function render() {
-  regenerate();
+  updateEnergy();
 
-  const board = document.getElementById("board");
+  const board = $("board");
   board.innerHTML = "";
 
-  game.cells.forEach((item, index) => {
-    const cell = document.createElement("button");
-    cell.type = "button";
-    cell.className = "cell " +
-      (item ? "filled" : "empty") +
-      (selected === index ? " selected" : "");
+  game.cells.forEach((item,index) => {
 
-    if (item) {
+    const cell = document.createElement("div");
+
+    cell.className = "cell"+(!item?" empty":"");
+    cell.dataset.index = index;
+
+    if(item) {
       const creature = getCreature(item.level);
 
       cell.innerHTML = `
@@ -499,212 +484,241 @@ function render() {
         <span class="creature">${creature.emoji}</span>
         <span class="creature-name">${creature.name}</span>
       `;
-
-      cell.draggable = true;
-
-      cell.addEventListener("dragstart", event => {
-        event.dataTransfer.setData("text/plain", index);
-      });
     }
-
-    cell.addEventListener("click", () => tapCell(index));
-
-    cell.addEventListener("dragover", event => {
-      if (game.cells[index]) {
-        event.preventDefault();
-        cell.classList.add("drag-over");
-      }
-    });
-
-    cell.addEventListener("dragleave", () => {
-      cell.classList.remove("drag-over");
-    });
-
-    cell.addEventListener("drop", event => {
-      event.preventDefault();
-      const from = Number(event.dataTransfer.getData("text/plain"));
-      moveOrMerge(from, index);
-    });
 
     board.appendChild(cell);
   });
 
   const count = game.cells.filter(Boolean).length;
 
-  document.getElementById("boardCount").textContent =
-    `${count} / ${SIZE}`;
+  $("boardCount").textContent = count+"/25";
+  $("summonCount").textContent = game.summons;
+  $("mergeCount").textContent = game.merges;
 
-  document.getElementById("energyText").textContent = game.energy;
-
-  document.getElementById("energyBar").style.width =
-    (game.energy / MAX_ENERGY * 100) + "%";
-
-  document.getElementById("summonCount").textContent = game.summons;
-  document.getElementById("mergeCount").textContent = game.merges;
-
-  document.getElementById("summonBtn").disabled =
+  $("summonBtn").disabled =
     game.energy < 1 || count >= SIZE;
-
-  updateRegenText();
 }
 
-function updateRegenText() {
-  const remaining = Math.ceil(
-    (REGEN_TIME - (Date.now() - game.lastEnergyAt)) / 1000
+// =====================================
+// TOUCH + MOUSE DRAG SYSTEM
+// Berlaku untuk Android, iOS dan PC.
+// =====================================
+
+const board = $("board");
+
+board.addEventListener("pointerdown",event => {
+
+  const cell = event.target.closest(".cell");
+
+  if(!cell) return;
+
+  const index = Number(cell.dataset.index);
+
+  if(!game.cells[index]) return;
+
+  selectedDrag = {
+    from:index,
+    pointerId:event.pointerId
+  };
+
+  cell.classList.add("dragging");
+
+  if(event.pointerType === "mouse") {
+    event.preventDefault();
+  }
+
+});
+
+document.addEventListener("pointermove",event => {
+
+  if(!selectedDrag) return;
+
+  const target = document.elementFromPoint(
+    event.clientX,
+    event.clientY
   );
 
-  document.getElementById("regenText").textContent =
-    game.energy >= MAX_ENERGY
-      ? "Energi penuh!"
-      : `Berikutnya ${Math.max(0,remaining)} detik`;
-}
+  document.querySelectorAll(".cell.drag-over")
+    .forEach(el=>el.classList.remove("drag-over"));
 
-// ======================================
-// SISTEM PILIH DAN MERGE
-// ======================================
+  const cell = target?.closest(".cell");
 
-function tapCell(index) {
-  if (!game.cells[index]) {
-    selected = -1;
-    render();
-    return;
+  if(cell) {
+    const to = Number(cell.dataset.index);
+
+    if(to !== selectedDrag.from) {
+      cell.classList.add("drag-over");
+    }
   }
 
-  if (selected === -1) {
-    selected = index;
-    render();
-    return;
-  }
+});
 
-  if (selected === index) {
-    selected = -1;
-    render();
-    return;
-  }
+document.addEventListener("pointerup",event => {
 
-  moveOrMerge(selected, index);
-}
+  if(!selectedDrag) return;
 
-function moveOrMerge(from, to) {
-  if (from === to || !game.cells[from]) return;
+  const from = selectedDrag.from;
+
+  const target = document.elementFromPoint(
+    event.clientX,
+    event.clientY
+  );
+
+  const cell = target?.closest(".cell");
+
+  const to = cell ? Number(cell.dataset.index) : -1;
+
+  selectedDrag = null;
+
+  document.querySelectorAll(".cell").forEach(el=>{
+    el.classList.remove("dragging","drag-over");
+  });
+
+  if(to < 0 || to === from) return;
+
+  moveOrMerge(from,to);
+
+});
+
+document.addEventListener("pointercancel",() => {
+
+  selectedDrag = null;
+
+  document.querySelectorAll(".cell").forEach(el=>{
+    el.classList.remove("dragging","drag-over");
+  });
+
+});
+
+// =====================================
+// MOVE OR MERGE
+// =====================================
+
+function moveOrMerge(from,to) {
 
   const a = game.cells[from];
   const b = game.cells[to];
 
-  if (!b) {
+  if(!a) return;
+
+  // Pindah ke slot kosong
+  if(!b) {
+
     game.cells[to] = a;
     game.cells[from] = null;
-    selected = -1;
+
     saveGame();
     render();
     return;
   }
 
-  if (a.level === b.level) {
-    const newLevel = Math.min(a.level + 1, 12);
+  // Merge karakter yang levelnya sama
+  if(a.level === b.level) {
 
-    game.cells[to] = {level: newLevel};
+    if(a.level >= 12) {
+      showNotice("✨ Level maksimum!");
+      return;
+    }
+
+    const newLevel = a.level+1;
+
+    game.cells[to] = {level:newLevel};
     game.cells[from] = null;
 
     game.merges++;
-    selected = -1;
 
     saveGame();
     render();
 
     const creature = getCreature(newLevel);
-    showNotice("✨ Evolusi berhasil! " + creature.name);
-  } else {
-    selected = to;
-    render();
-    showNotice("Pilih dua karakter dengan level sama!");
+
+    showNotice("✨ "+creature.name+" ditemukan!");
+
+    return;
   }
+
 }
 
-// ======================================
+// =====================================
 // PANDORA BOX
-// ======================================
+// =====================================
 
 function summon() {
+
   regenerate();
 
-  if (game.energy < 1) {
+  if(game.energy < 1) {
     showNotice("Energi belum cukup!");
     return;
   }
 
-  const slot = game.cells.findIndex(item => !item);
+  const slot = game.cells.findIndex(item=>!item);
 
-  if (slot === -1) {
-    showNotice("Taman penuh! Gabungkan karakter dahulu.");
+  if(slot === -1) {
+    showNotice("Taman penuh!");
     return;
   }
 
   game.energy--;
-  game.cells[slot] = {level:1};
-  game.summons++;
 
-  selected = -1;
+  game.cells[slot] = {level:1};
+
+  game.summons++;
 
   saveGame();
   render();
 
-  const box = document.getElementById("pandoraArt");
-
-  box.animate([
-    {transform:"scale(1)"},
-    {transform:"scale(1.15) rotate(-8deg)"},
+  $("pandoraArt").animate([
+    {transform:"scale(1) rotate(0deg)"},
+    {transform:"scale(1.12) rotate(-8deg)"},
     {transform:"scale(1)"}
-  ], {duration:350});
+  ],{duration:350});
 
-  showNotice("🎉 Sprout muncul dari Pandora Box!");
 }
 
-// ======================================
-// NOTIFIKASI
-// ======================================
-
-let noticeTimer;
+// =====================================
+// NOTICE
+// =====================================
 
 function showNotice(message) {
-  const el = document.getElementById("notice");
+
+  const el = $("notice");
 
   el.textContent = message;
+  el.classList.add("show");
 
   clearTimeout(noticeTimer);
 
-  noticeTimer = setTimeout(() => {
-    el.textContent = "Petualanganmu berlanjut...";
-  }, 3000);
+  noticeTimer = setTimeout(()=>{
+    el.classList.remove("show");
+  },1800);
+
 }
 
-// ======================================
-// EVENT
-// ======================================
+// =====================================
+// EVENTS
+// =====================================
 
-document.getElementById("summonBtn")
-  .addEventListener("click", summon);
+$("summonBtn").addEventListener("click",summon);
+$("pandoraArt").addEventListener("click",summon);
 
-document.getElementById("pandoraArt")
-  .addEventListener("click", summon);
-
-// ======================================
-// MULAI GAME
-// ======================================
+// =====================================
+// START
+// =====================================
 
 render();
 
-setInterval(() => {
+setInterval(()=>{
   const oldEnergy = game.energy;
 
   regenerate();
 
-  if (oldEnergy !== game.energy) {
+  if(oldEnergy !== game.energy) {
     render();
   } else {
-    updateRegenText();
+    updateEnergy();
   }
-}, 1000);
+},1000);
 
 </script>
 </body>
