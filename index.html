@@ -23,15 +23,6 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0;font-size:12px;color:#dce8d6}
 .setting-row input[type=checkbox]{width:19px;height:19px;accent-color:#9bcf91}
 .setting-row input[type=range]{width:110px;accent-color:#9bcf91}
-.boxes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
-.box-card{min-width:0;border:1px solid #a9d88e30;border-radius:14px;padding:9px;background:linear-gradient(145deg,#263f2e,#172a20);color:var(--text);display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer}
-.box-card.active{border:2px solid #c5e7a0;background:linear-gradient(145deg,#405e3d,#243b2c);padding:8px;box-shadow:0 0 16px #a5d78b44}
-.box-thumb{width:49px;height:49px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);overflow:hidden}
-.box-thumb img{width:100%;height:100%;object-fit:cover}
-.box-thumb .fallback{font-size:28px}
-.box-copy{min-width:0}
-.box-name{font-weight:800;font-size:11px;color:#f0e5bd}
-.box-desc{font-size:9px;color:#b9cbb1;margin-top:4px}
 .board-section{background:linear-gradient(145deg,#263f2e,#172a20);border:1px solid #a9d88e35;border-radius:18px;padding:9px;box-shadow:0 12px 30px #0004}
 .board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
 .cell{position:relative;min-width:0;aspect-ratio:1;border:1px solid #ffffff13;border-radius:11px;background:linear-gradient(145deg,#1b3022,#14251b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -41,18 +32,24 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .creature{font-size:clamp(23px,7vw,38px);line-height:1.15;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
 .creature-name{font-size:clamp(7px,1.8vw,10px);color:#d7e5cf;font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap;pointer-events:none}
 .level{position:absolute;top:3px;left:4px;font-size:8px;font-weight:900;color:#263627;background:#d6dfa7;border-radius:10px;padding:2px 5px;pointer-events:none}
-.drag-ghost{position:fixed;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(145deg,#52794d,#263e2d);border:2px solid #c4efa2;box-shadow:0 0 25px #9be88caa,0 15px 35px #000b;transform:translate(-50%,-50%) scale(1.18);will-change:left,top}
-.drag-ghost .creature{font-size:43px}
-.drag-ghost .creature-name{font-size:10px}
-.pandora{margin-top:12px;padding:10px;display:flex;align-items:center;gap:12px;border-radius:16px;border:1px solid #bca96c55;background:linear-gradient(110deg,#354b32,#293d2d,#253629)}
-.pandora-art{width:65px;height:65px;flex-shrink:0;display:grid;place-items:center;border-radius:13px;font-size:37px;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);border:1px solid #e9d99c55;cursor:pointer;overflow:hidden}
-.pandora-art img{width:100%;height:100%;object-fit:cover}
-.pandora-info{flex:1;min-width:0}
-.pandora-name{font-size:13px;font-weight:800;color:#f0e5bd;margin-bottom:5px}
-.pandora-meta{font-size:10px;color:#c5d4b9;margin-bottom:7px}
-.summon{border:0;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#dce6a8,#a8c78b);color:#263b29;font-size:10px;font-weight:900;cursor:pointer}
-.summon:disabled{opacity:.4}
-.summon:active{transform:scale(.95)}
+
+/* Objek yang diseret: hanya objeknya saja, tanpa kotak */
+.drag-ghost{position:fixed;z-index:99999;pointer-events:none;font-size:46px;line-height:1;transform:translate(-50%,-50%) scale(1.25);filter:drop-shadow(0 8px 8px #000a);will-change:left,top}
+
+/* Box summon di bawah papan */
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.box-card{min-width:0;border:1px solid #bca96c55;border-radius:16px;padding:12px 8px;background:linear-gradient(110deg,#354b32,#293d2d,#253629);color:var(--text);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.box-card:active{transform:scale(.97)}
+.box-card.cooling{filter:grayscale(.5) brightness(.78)}
+.box-thumb{width:76px;height:76px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);border:1px solid #e9d99c55;overflow:hidden}
+.box-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.box-thumb .fallback{font-size:42px;pointer-events:none}
+.box-name{font-weight:800;font-size:13px;color:#f0e5bd}
+.box-quota{font-size:10px;color:#c5d4b9}
+.box-cost{font-size:9px;color:#e3dda9;font-weight:800}
+.box-card.shaking .box-thumb{animation:boxShake .4s ease}
+@keyframes boxShake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-10deg) scale(1.12)}50%{transform:rotate(10deg) scale(1.16)}75%{transform:rotate(-5deg) scale(1.08)}}
+
 .stats{display:flex;justify-content:space-between;padding:12px 4px;color:#a7bca5;font-size:10px}
 .stats strong{color:#e3dda9;font-size:12px}
 .notice{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(15px);background:#344c35;color:#edf5d9;border:1px solid #b9d39b55;border-radius:20px;padding:9px 17px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:100001}
@@ -62,14 +59,12 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 @keyframes creatureAppear{0%{opacity:0;transform:scale(.1) rotate(-25deg);filter:brightness(3)}65%{opacity:1;transform:scale(1.3) rotate(8deg);filter:brightness(2)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
 .cell.merging .creature{animation:mergePop .45s ease-out}
 @keyframes mergePop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:1}}
-@keyframes boxShake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-10deg) scale(1.12)}50%{transform:rotate(10deg) scale(1.16)}75%{transform:rotate(-5deg) scale(1.08)}}
-.pandora-art.shaking{animation:boxShake .4s ease}
 .particle{position:fixed;z-index:10000;pointer-events:none;width:7px;height:7px;border-radius:50%;background:#d7f5a5;box-shadow:0 0 10px #c6f5a0;animation:particleFly .65s ease-out forwards}
 @keyframes particleFly{to{opacity:0;transform:translate(var(--x),var(--y)) scale(0)}}
 .merge-flash{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:#d9ffad;box-shadow:0 0 35px 20px #a9ef82aa;animation:flash .45s ease-out forwards}
 @keyframes flash{from{opacity:1;transform:scale(.1)}to{opacity:0;transform:scale(2.5)}}
 @media(min-width:600px){body{padding:20px}.board{gap:9px}.board-section{padding:13px}.cell{border-radius:14px}}
-@media(max-width:360px){body{padding:8px}.board{gap:5px}.board-section{padding:7px}.cell{border-radius:9px}.box-card{padding:7px;gap:6px}.box-thumb{width:42px;height:42px}.pandora-art{width:58px;height:58px}}
+@media(max-width:360px){body{padding:8px}.board{gap:5px}.board-section{padding:7px}.cell{border-radius:9px}.box-thumb{width:62px;height:62px}}
 </style>
 </head>
 <body>
@@ -95,38 +90,31 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
  <div class="setting-row"><span>Volume efek suara</span><input type="range" id="sfxVolume" min="0" max="100"></div>
 </div>
 
-<section class="boxes">
- <button class="box-card active" id="beastSelect">
-  <span class="box-thumb">
-   <img src="assets/box-beast.png" alt="Beast Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-   <span class="fallback" style="display:none">🐲</span>
-  </span>
-  <span class="box-copy"><span class="box-name">Beast Box</span><span class="box-desc">Makhluk ajaib</span></span>
- </button>
-
- <button class="box-card" id="natureSelect">
-  <span class="box-thumb">
-   <img src="assets/box-nature.png" alt="Nature Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-   <span class="fallback" style="display:none">🌿</span>
-  </span>
-  <span class="box-copy"><span class="box-name">Nature Box</span><span class="box-desc">Benda alam</span></span>
- </button>
-</section>
-
 <section class="board-section">
  <div class="board" id="board"></div>
 </section>
 
-<section class="pandora">
- <div class="pandora-art" id="pandoraArt">
-  <img id="activeBoxImage" src="assets/box-beast.png" alt="Box">
-  <span id="activeBoxFallback" style="display:none">🐲</span>
- </div>
- <div class="pandora-info">
-  <div class="pandora-name" id="activeBoxName">🐲 Beast Box</div>
-  <div class="pandora-meta" id="quotaText">70 / 70 summon tersedia</div>
-  <button class="summon" id="summonBtn">SUMMON · ⚡ 1</button>
- </div>
+<!-- Klik box langsung untuk summon -->
+<section class="boxes">
+ <button class="box-card" id="beastBox" data-type="beast">
+  <span class="box-thumb">
+   <img src="assets/box-beast.png" alt="Beast Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="fallback" style="display:none">🐲</span>
+  </span>
+  <span class="box-name">Beast Box</span>
+  <span class="box-quota" id="beastQuota">70 / 70</span>
+  <span class="box-cost">⚡ 1</span>
+ </button>
+
+ <button class="box-card" id="natureBox" data-type="nature">
+  <span class="box-thumb">
+   <img src="assets/box-nature.png" alt="Nature Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="fallback" style="display:none">🌿</span>
+  </span>
+  <span class="box-name">Nature Box</span>
+  <span class="box-quota" id="natureQuota">70 / 70</span>
+  <span class="box-cost">⚡ 1</span>
+ </button>
 </section>
 
 <div class="stats">
@@ -170,20 +158,29 @@ const collections={
  ]
 };
 
+const BOX_NAMES={beast:"Beast Box",nature:"Nature Box"};
+const TYPES=["beast","nature"];
+
 const MAX_ENERGY=1000;
 const REGEN_TIME=30000;
 const SIZE=25;
-const MAX_SUMMONS=70;
-const COOLDOWN=60000;
+const MAX_SUMMONS=70;   // kuota summon PER BOX
+const COOLDOWN=60000;   // cooldown PER BOX (ms)
 const SAVE_KEY="mythic_merge_save";
 const AUDIO_KEY="mythic_merge_audio_settings";
 const $=id=>document.getElementById(id);
 
-let selectedBox="beast";
 let dragData=null;
 let dragGhost=null;
 let animatedSlot=-1;
 let noticeTimer=null;
+
+function freshBoxes(){
+ return {
+  beast:{used:0,cd:0},
+  nature:{used:0,cd:0}
+ };
+}
 
 function freshState(){
  return {
@@ -192,8 +189,15 @@ function freshState(){
   cells:Array(SIZE).fill(null),
   summons:0,
   merges:0,
-  quotaUsed:0,
-  cooldownUntil:0
+  boxes:freshBoxes()
+ };
+}
+
+function cleanBox(b){
+ b=b||{};
+ return {
+  used:Math.max(0,Math.min(MAX_SUMMONS,Number(b.used)||0)),
+  cd:Number(b.cd)||0
  };
 }
 
@@ -201,6 +205,15 @@ function loadGame(){
  try{
   const d=JSON.parse(localStorage.getItem(SAVE_KEY));
   if(!d||!Array.isArray(d.cells)||d.cells.length!==SIZE)return freshState();
+
+  let boxes;
+  if(d.boxes){
+   boxes={beast:cleanBox(d.boxes.beast),nature:cleanBox(d.boxes.nature)};
+  }else{
+   // save lama (kuota bersama) -> dipindah ke Beast Box
+   boxes=freshBoxes();
+   boxes.beast=cleanBox({used:d.quotaUsed,cd:d.cooldownUntil});
+  }
 
   return {
    energy:Math.max(0,Math.min(MAX_ENERGY,Number(d.energy)||0)),
@@ -214,8 +227,7 @@ function loadGame(){
    }),
    summons:Number(d.summons)||0,
    merges:Number(d.merges)||0,
-   quotaUsed:Math.max(0,Math.min(70,Number(d.quotaUsed)||0)),
-   cooldownUntil:Number(d.cooldownUntil)||0
+   boxes
   };
  }catch{return freshState();}
 }
@@ -228,37 +240,39 @@ function saveGame(){
  }catch(e){}
 }
 
+/* ---------- Kuota & cooldown per box ---------- */
 function refreshQuota(){
- if(game.cooldownUntil&&Date.now()>=game.cooldownUntil){
-  game.quotaUsed=0;
-  game.cooldownUntil=0;
-  saveGame();
-  showNotice("✨ Kuota summon telah pulih!");
- }
+ TYPES.forEach(type=>{
+  const b=game.boxes[type];
+  if(b.cd&&Date.now()>=b.cd){
+   b.used=0;
+   b.cd=0;
+   saveGame();
+   showNotice("✨ Kuota "+BOX_NAMES[type]+" telah pulih!");
+  }
+ });
 }
 
-function quotaRemaining(){
+function updateBoxUI(){
  refreshQuota();
- return MAX_SUMMONS-game.quotaUsed;
+
+ TYPES.forEach(type=>{
+  const b=game.boxes[type];
+  const card=$(type+"Box");
+  const text=$(type+"Quota");
+
+  if(b.cd){
+   const sec=Math.max(0,Math.ceil((b.cd-Date.now())/1000));
+   text.textContent="Cooldown · "+sec+"s";
+   card.classList.add("cooling");
+  }else{
+   text.textContent=(MAX_SUMMONS-b.used)+" / "+MAX_SUMMONS;
+   card.classList.remove("cooling");
+  }
+ });
 }
 
-function updateQuotaUI(){
- refreshQuota();
- const left=MAX_SUMMONS-game.quotaUsed;
- const btn=$("summonBtn");
-
- if(game.cooldownUntil){
-  const sec=Math.max(0,Math.ceil((game.cooldownUntil-Date.now())/1000));
-  $("quotaText").textContent="Cooldown · "+sec+" detik";
-  btn.textContent="MENUNGGU · "+sec+"s";
- }else{
-  $("quotaText").textContent=left+" / 70 summon tersedia";
-  btn.textContent="SUMMON · ⚡ 1";
- }
-
- btn.disabled=left<=0||game.energy<1||game.cells.every(Boolean);
-}
-
+/* ---------- Energi ---------- */
 function regenerate(){
  const now=Date.now();
 
@@ -293,7 +307,7 @@ function updateEnergy(){
   $("regenText").textContent="⚡ "+Math.max(0,s)+"s";
  }
 
- updateQuotaUI();
+ updateBoxUI();
 }
 
 function getItem(type,level){
@@ -303,8 +317,8 @@ function getItem(type,level){
 function render(){
  updateEnergy();
 
- const board=$("board");
- board.innerHTML="";
+ const boardEl=$("board");
+ boardEl.innerHTML="";
 
  game.cells.forEach((item,index)=>{
   const cell=document.createElement("div");
@@ -319,13 +333,12 @@ function render(){
      <span class="creature-name">${info.name}</span>`;
   }
 
-  board.appendChild(cell);
+  boardEl.appendChild(cell);
  });
 
  $("summonCount").textContent=game.summons;
  $("mergeCount").textContent=game.merges;
  $("boardCount").textContent=game.cells.filter(Boolean).length+"/25";
- updateQuotaUI();
 }
 
 function showNotice(message){
@@ -336,38 +349,17 @@ function showNotice(message){
  noticeTimer=setTimeout(()=>el.classList.remove("show"),1900);
 }
 
-/* Pemilihan box */
-function selectBox(type){
- selectedBox=type;
-
- $("beastSelect").classList.toggle("active",type==="beast");
- $("natureSelect").classList.toggle("active",type==="nature");
-
- const beast=type==="beast";
-
- $("activeBoxName").textContent=beast?"🐲 Beast Box":"🌿 Nature Box";
- $("activeBoxImage").src=beast?"assets/box-beast.png":"assets/box-nature.png";
- $("activeBoxImage").style.display="block";
- $("activeBoxFallback").style.display="none";
- $("activeBoxFallback").textContent=beast?"🐲":"🌿";
-
- $("activeBoxImage").onerror=function(){
-  this.style.display="none";
-  $("activeBoxFallback").style.display="block";
- };
-}
-
-$("beastSelect").addEventListener("click",()=>selectBox("beast"));
-$("natureSelect").addEventListener("click",()=>selectBox("nature"));
-
-/* Summon */
-function summon(){
+/* ---------- Summon (klik box langsung) ---------- */
+function summon(type){
  regenerate();
  refreshQuota();
 
- if(game.cooldownUntil){
-  showNotice("Kedua box sedang cooldown!");
-  updateQuotaUI();
+ const box=game.boxes[type];
+ const name=BOX_NAMES[type];
+
+ if(box.cd){
+  showNotice(name+" sedang cooldown!");
+  updateBoxUI();
   return;
  }
 
@@ -383,28 +375,28 @@ function summon(){
   return;
  }
 
- if(game.quotaUsed>=MAX_SUMMONS){
-  showNotice("Kuota summon habis!");
+ if(box.used>=MAX_SUMMONS){
+  showNotice("Kuota "+name+" habis!");
   return;
  }
 
  game.energy--;
- game.cells[slot]={type:selectedBox,level:1};
+ game.cells[slot]={type,level:1};
  game.summons++;
- game.quotaUsed++;
+ box.used++;
 
- if(game.quotaUsed>=MAX_SUMMONS){
-  game.cooldownUntil=Date.now()+COOLDOWN;
+ if(box.used>=MAX_SUMMONS){
+  box.cd=Date.now()+COOLDOWN;   // cooldown hanya untuk box ini
  }
 
  animatedSlot=slot;
  saveGame();
  render();
 
- const box=$("pandoraArt");
- box.classList.remove("shaking");
- void box.offsetWidth;
- box.classList.add("shaking");
+ const card=$(type+"Box");
+ card.classList.remove("shaking");
+ void card.offsetWidth;
+ card.classList.add("shaking");
 
  const rect=$("board").children[slot].getBoundingClientRect();
 
@@ -422,8 +414,19 @@ function summon(){
  },750);
 }
 
-/* Drag and drop */
+$("beastBox").addEventListener("click",()=>summon("beast"));
+$("natureBox").addEventListener("click",()=>summon("nature"));
+
+/* ---------- Drag and drop ---------- */
 const board=$("board");
+
+function makeGhost(item){
+ const info=getItem(item.type,item.level);
+ const g=document.createElement("div");
+ g.className="drag-ghost";
+ g.textContent=info.emoji;   // nanti bisa diganti <img> gambar karakter
+ return g;
+}
 
 board.addEventListener("pointerdown",event=>{
  const cell=event.target.closest(".cell");
@@ -433,8 +436,6 @@ board.addEventListener("pointerdown",event=>{
  const from=Number(cell.dataset.index);
  if(!game.cells[from])return;
 
- const rect=cell.getBoundingClientRect();
-
  dragData={
   from,
   pointerId:event.pointerId,
@@ -442,28 +443,28 @@ board.addEventListener("pointerdown",event=>{
   startY:event.clientY,
   dragging:false
  };
-
- dragGhost=cell.cloneNode(true);
- dragGhost.className="drag-ghost";
- dragGhost.style.width=rect.width+"px";
- dragGhost.style.height=rect.height+"px";
- dragGhost.style.left=event.clientX+"px";
- dragGhost.style.top=event.clientY+"px";
-
- document.body.appendChild(dragGhost);
- cell.classList.add("dragging");
 });
 
 document.addEventListener("pointermove",event=>{
- if(!dragData||!dragGhost||event.pointerId!==dragData.pointerId)return;
+ if(!dragData||event.pointerId!==dragData.pointerId)return;
 
- const distance=Math.hypot(
-  event.clientX-dragData.startX,
-  event.clientY-dragData.startY
- );
+ if(!dragData.dragging){
+  const distance=Math.hypot(
+   event.clientX-dragData.startX,
+   event.clientY-dragData.startY
+  );
+  if(distance<=5)return;
 
- if(distance>5)dragData.dragging=true;
- if(!dragData.dragging)return;
+  const item=game.cells[dragData.from];
+  if(!item){cleanupDrag();return;}
+
+  dragData.dragging=true;
+  dragGhost=makeGhost(item);
+  document.body.appendChild(dragGhost);
+
+  const src=board.children[dragData.from];
+  if(src)src.classList.add("dragging");
+ }
 
  dragGhost.style.left=event.clientX+"px";
  dragGhost.style.top=event.clientY+"px";
@@ -512,7 +513,7 @@ function cleanupDrag(){
 
 document.addEventListener("pointercancel",cleanupDrag);
 
-/* Merge */
+/* ---------- Merge ---------- */
 function moveOrMerge(from,to){
  const a=game.cells[from];
  const b=game.cells[to];
@@ -570,7 +571,7 @@ function moveOrMerge(from,to){
  showNotice("✨ "+getItem(a.type,nextLevel).name+" ditemukan!");
 }
 
-/* Partikel */
+/* ---------- Efek ---------- */
 function createParticles(x,y,count=10){
  for(let i=0;i<count;i++){
   const p=document.createElement("div");
@@ -597,11 +598,17 @@ function createMergeFlash(x,y){
  setTimeout(()=>f.remove(),500);
 }
 
-/* Pengaturan audio tersimpan */
+/* =====================================================
+   AUDIO
+   Musik memakai penjadwal "look-ahead" (jadwal nada
+   dibuat lebih dulu memakai jam audio), ditambah drone
+   yang terus menyala agar tidak pernah hening, dan
+   dipulihkan otomatis kalau browser menghentikan audio.
+   ===================================================== */
 const defaultAudio={
  music:true,
  sfx:true,
- musicVolume:25,
+ musicVolume:40,
  sfxVolume:65
 };
 
@@ -632,8 +639,22 @@ $("sfxVolume").value=audioSettings.sfxVolume;
 let audioContext=null;
 let musicBus=null;
 let sfxBus=null;
-let musicTimer=null;
-let musicStep=0;
+let droneGain=null;
+let droneA=null;
+let droneB=null;
+let schedTimer=null;
+let nextNoteTime=0;
+let noteIndex=0;
+
+const STEP=0.6;      // jarak antar nada (detik)
+const AHEAD=0.9;     // jadwalkan nada sejauh ini ke depan (detik)
+
+const chords=[
+ {a:130.81,b:196.00,notes:[261.63,329.63,392.00,523.25,392.00,329.63,392.00,329.63]},
+ {a:110.00,b:164.81,notes:[220.00,261.63,329.63,440.00,329.63,261.63,329.63,261.63]},
+ {a:87.31, b:130.81,notes:[174.61,220.00,261.63,349.23,261.63,220.00,261.63,220.00]},
+ {a:98.00, b:146.83,notes:[196.00,246.94,293.66,392.00,293.66,246.94,293.66,246.94]}
+];
 
 function initAudio(){
  if(audioContext)return;
@@ -649,25 +670,69 @@ function initAudio(){
  musicBus.connect(audioContext.destination);
  sfxBus.connect(audioContext.destination);
 
+ // gema lembut
+ const send=audioContext.createGain();
+ const delay=audioContext.createDelay(1);
+ const fb=audioContext.createGain();
+ const lp=audioContext.createBiquadFilter();
+
+ send.gain.value=.35;
+ delay.delayTime.value=.37;
+ fb.gain.value=.38;
+ lp.type="lowpass";
+ lp.frequency.value=2200;
+
+ musicBus.connect(send);
+ send.connect(delay);
+ delay.connect(lp);
+ lp.connect(fb);
+ fb.connect(delay);
+ lp.connect(audioContext.destination);
+
+ // drone penopang: selalu ada selama musik menyala
+ droneGain=audioContext.createGain();
+ droneGain.gain.value=0;
+ droneGain.connect(musicBus);
+
+ droneA=audioContext.createOscillator();
+ droneB=audioContext.createOscillator();
+ droneA.type="sine";
+ droneB.type="sine";
+ droneA.frequency.value=chords[0].a;
+ droneB.frequency.value=chords[0].b;
+ droneA.connect(droneGain);
+ droneB.connect(droneGain);
+ droneA.start();
+ droneB.start();
+
+ audioContext.onstatechange=()=>{
+  // kalau browser menghentikan audio, coba nyalakan lagi
+  if(audioContext.state!=="running"&&!document.hidden){
+   audioContext.resume().catch(()=>{});
+  }
+ };
+
  updateAudioVolumes();
 }
 
 function updateAudioVolumes(){
  if(!audioContext)return;
 
+ const t=audioContext.currentTime;
+
  musicBus.gain.setTargetAtTime(
   audioSettings.music?audioSettings.musicVolume/100:0,
-  audioContext.currentTime,.08
+  t,.08
  );
 
  sfxBus.gain.setTargetAtTime(
   audioSettings.sfx?audioSettings.sfxVolume/100:0,
-  audioContext.currentTime,.04
+  t,.04
  );
 }
 
-function tone(freq,duration,volume=.15,type="sine",bus=sfxBus){
- if(!audioContext||!bus)return;
+function tone(freq,duration,volume=.15,type="sine"){
+ if(!audioContext||!sfxBus)return;
 
  const osc=audioContext.createOscillator();
  const gain=audioContext.createGain();
@@ -680,7 +745,7 @@ function tone(freq,duration,volume=.15,type="sine",bus=sfxBus){
  gain.gain.exponentialRampToValueAtTime(.001,now+duration);
 
  osc.connect(gain);
- gain.connect(bus);
+ gain.connect(sfxBus);
 
  osc.start(now);
  osc.stop(now+duration);
@@ -705,54 +770,74 @@ function mergeSound(){
  setTimeout(()=>tone(1200,.45,.13),250);
 }
 
-const melody=[
- 261.63,329.63,392,329.63,
- 293.66,349.23,440,349.23,
- 261.63,392,523.25,392,
- 293.66,440,523.25,440
-];
-
-function playMusicNote(freq){
- if(!audioContext||!audioSettings.music)return;
-
- const now=audioContext.currentTime;
+function playPluck(freq,t){
  const osc=audioContext.createOscillator();
  const gain=audioContext.createGain();
 
- osc.type="sine";
- osc.frequency.value=freq;
+ osc.type="triangle";
+ osc.frequency.setValueAtTime(freq,t);
 
- gain.gain.setValueAtTime(.001,now);
- gain.gain.linearRampToValueAtTime(.055,now+.5);
- gain.gain.linearRampToValueAtTime(.001,now+3);
+ gain.gain.setValueAtTime(.0001,t);
+ gain.gain.linearRampToValueAtTime(.45,t+.03);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+2.4);
 
  osc.connect(gain);
  gain.connect(musicBus);
 
- osc.start(now);
- osc.stop(now+3.1);
+ osc.start(t);
+ osc.stop(t+2.5);
+}
+
+function scheduler(){
+ if(!audioContext||!audioSettings.music||audioContext.state!=="running")return;
+
+ // setelah jeda (tab disembunyikan / audio dihentikan), mulai lagi dari sekarang
+ if(nextNoteTime<audioContext.currentTime){
+  nextNoteTime=audioContext.currentTime+.05;
+ }
+
+ while(nextNoteTime<audioContext.currentTime+AHEAD){
+  const chord=chords[Math.floor(noteIndex/8)%chords.length];
+
+  if(noteIndex%8===0){
+   droneA.frequency.setTargetAtTime(chord.a,nextNoteTime,.6);
+   droneB.frequency.setTargetAtTime(chord.b,nextNoteTime,.6);
+  }
+
+  playPluck(chord.notes[noteIndex%8],nextNoteTime);
+
+  noteIndex++;
+  nextNoteTime+=STEP;
+ }
 }
 
 function startMusic(){
  initAudio();
- if(!audioContext)return;
+ if(!audioContext||!audioSettings.music)return;
 
- audioContext.resume();
-
- if(musicTimer)return;
-
- musicTimer=setInterval(()=>{
-  if(audioSettings.music){
-   playMusicNote(melody[musicStep%melody.length]);
-   musicStep++;
+ const go=()=>{
+  droneGain.gain.setTargetAtTime(.12,audioContext.currentTime,.5);
+  if(!schedTimer){
+   nextNoteTime=audioContext.currentTime+.1;
+   schedTimer=setInterval(scheduler,200);
   }
- },1500);
+  scheduler();
+ };
+
+ if(audioContext.state==="running"){
+  go();
+ }else{
+  audioContext.resume().then(go).catch(()=>{});
+ }
 }
 
 function stopMusic(){
- if(musicTimer){
-  clearInterval(musicTimer);
-  musicTimer=null;
+ if(schedTimer){
+  clearInterval(schedTimer);
+  schedTimer=null;
+ }
+ if(audioContext&&droneGain){
+  droneGain.gain.setTargetAtTime(0,audioContext.currentTime,.2);
  }
 }
 
@@ -794,20 +879,37 @@ $("sfxVolume").addEventListener("input",e=>{
  saveAudioSettings();
 });
 
-document.addEventListener("pointerdown",()=>{
+// Browser (terutama iPhone) baru mengizinkan audio setelah sentuhan.
+// Pasang di setiap sentuhan supaya audio otomatis hidup lagi kalau terhenti.
+function unlockAudio(){
  initAudio();
+ if(!audioContext)return;
 
- if(audioContext&&audioContext.state==="suspended"){
-  audioContext.resume();
+ if(audioContext.state!=="running"){
+  audioContext.resume().catch(()=>{});
  }
 
  if(audioSettings.music)startMusic();
-},{once:true});
+}
 
-$("summonBtn").addEventListener("click",summon);
-$("pandoraArt").addEventListener("click",summon);
+["pointerup","touchend","click","keydown"].forEach(ev=>{
+ document.addEventListener(ev,unlockAudio,{passive:true});
+});
 
-/* Jalankan game */
+// Hentikan saat tab/aplikasi disembunyikan, lanjut saat kembali
+document.addEventListener("visibilitychange",()=>{
+ if(!audioContext)return;
+
+ if(document.hidden){
+  audioContext.suspend().catch(()=>{});
+ }else{
+  audioContext.resume().then(()=>{
+   if(audioSettings.music)startMusic();
+  }).catch(()=>{});
+ }
+});
+
+/* ---------- Jalankan game ---------- */
 render();
 
 setInterval(()=>{
@@ -816,7 +918,7 @@ setInterval(()=>{
  regenerate();
  refreshQuota();
 
- if(oldEnergy!==game.energy){
+ if(oldEnergy!==game.energy&&!dragData){
   render();
  }else{
   updateEnergy();
