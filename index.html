@@ -3,22 +3,23 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#10291f">
-<title>Enchanted Forest</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102319">
+<title>Enchanted Forest - Merge</title>
 
 <style>
 :root {
-  --bg:#101e19;
-  --panel:#1b3026;
-  --panel2:#243c2d;
-  --green:#9bcf91;
-  --gold:#e7d49a;
-  --text:#f0f3e8;
-  --muted:#9eaf9e;
+  --bg:#102319;
+  --panel:#203a2b;
+  --green:#a9d88e;
+  --gold:#e8d69d;
+  --text:#f1f5e9;
 }
 
-* {box-sizing:border-box}
+* {
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+}
 
 body {
   margin:0;
@@ -27,8 +28,8 @@ body {
   color:var(--text);
   font-family:Inter,system-ui,-apple-system,sans-serif;
   background:
-    radial-gradient(ellipse at 50% 0%,#34543c 0%,transparent 48%),
-    linear-gradient(160deg,#182e23,#0b1814 75%);
+    radial-gradient(ellipse at 50% 0%,#365b3b,transparent 55%),
+    linear-gradient(160deg,#182f22,#0b1812 85%);
   overflow-x:hidden;
 }
 
@@ -41,8 +42,8 @@ body {
 /* ENERGY */
 
 .energy-panel {
-  background:linear-gradient(110deg,#263e2d,#1b3026);
-  border:1px solid #9bcf9140;
+  background:linear-gradient(110deg,#294832,#1c3425);
+  border:1px solid #a9d88e40;
   border-radius:14px;
   padding:10px 13px;
   margin-bottom:13px;
@@ -53,12 +54,12 @@ body {
   display:flex;
   justify-content:space-between;
   align-items:center;
-  margin-bottom:7px;
   font-size:12px;
+  margin-bottom:7px;
 }
 
 .energy-number {
-  color:#e9d99c;
+  color:var(--gold);
   font-weight:800;
   font-size:14px;
 }
@@ -82,15 +83,68 @@ body {
   display:flex;
   justify-content:space-between;
   font-size:9px;
-  color:#a9bea7;
+  color:#b2c9aa;
   margin-top:6px;
+}
+
+.settings-button {
+  width:34px;
+  height:34px;
+  border:1px solid #b8d49b55;
+  border-radius:50%;
+  background:#344e37;
+  color:white;
+  font-size:17px;
+  cursor:pointer;
+}
+
+.settings-panel {
+  display:none;
+  background:#203a2b;
+  border:1px solid #a9d88e44;
+  padding:15px;
+  border-radius:15px;
+  margin-bottom:12px;
+}
+
+.settings-panel.open {
+  display:block;
+  animation:fadeIn .2s ease;
+}
+
+.settings-title {
+  font-weight:800;
+  font-size:13px;
+  color:#e8eacb;
+  margin-bottom:12px;
+}
+
+.setting-row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:13px 0;
+  font-size:12px;
+  color:#dce8d6;
+}
+
+.setting-row input[type=checkbox] {
+  width:19px;
+  height:19px;
+  accent-color:#9bcf91;
+}
+
+.setting-row input[type=range] {
+  width:110px;
+  accent-color:#9bcf91;
 }
 
 /* BOARD */
 
 .board-section {
-  background:linear-gradient(145deg,#243b2d,#17291f);
-  border:1px solid #9bcf9130;
+  background:linear-gradient(145deg,#263f2e,#172a20);
+  border:1px solid #a9d88e35;
   border-radius:18px;
   padding:9px;
   box-shadow:0 12px 30px #0004;
@@ -109,18 +163,18 @@ body {
   position:relative;
   min-width:0;
   aspect-ratio:1;
-  border:1px solid #ffffff10;
+  border:1px solid #ffffff13;
   border-radius:11px;
-  background:linear-gradient(145deg,#15281e,#1b3025);
+  background:linear-gradient(145deg,#1b3022,#14251b);
   display:flex;
   flex-direction:column;
-  justify-content:center;
   align-items:center;
+  justify-content:center;
   padding:2px;
   overflow:hidden;
-  transition:border .12s,background .12s;
   touch-action:none;
-  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  -webkit-user-select:none;
 }
 
 .cell.empty {
@@ -129,14 +183,14 @@ body {
 }
 
 .cell.dragging {
-  opacity:.35;
-  transform:scale(.94);
+  opacity:.18;
 }
 
 .cell.drag-over {
-  border:2px solid #b8e5a1;
+  border:2px solid #c3efa2;
   background:#405e3d;
-  box-shadow:0 0 16px #a4d78b66;
+  box-shadow:0 0 18px #a4d78b88;
+  transform:scale(.96);
 }
 
 .creature {
@@ -169,7 +223,49 @@ body {
   pointer-events:none;
 }
 
-/* PANDORA */
+/* FLOATING CHARACTER */
+
+.drag-ghost {
+  position:fixed;
+  z-index:99999;
+  pointer-events:none;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  border-radius:16px;
+  background:linear-gradient(145deg,#52794d,#263e2d);
+  border:2px solid #c4efa2;
+  box-shadow:
+    0 0 25px #9be88caa,
+    0 15px 35px #000b;
+  transform:translate(-50%,-50%) scale(1.18);
+  opacity:1;
+  will-change:left,top;
+}
+
+.drag-ghost .creature {
+  font-size:43px;
+}
+
+.drag-ghost .creature-name {
+  font-size:10px;
+}
+
+.drag-ghost .level {
+  font-size:9px;
+}
+
+.drag-ghost.lift {
+  animation:lift .16s ease-out;
+}
+
+@keyframes lift {
+  from {transform:translate(-50%,-50%) scale(.85)}
+  to {transform:translate(-50%,-50%) scale(1.18)}
+}
+
+/* SUMMON */
 
 .pandora {
   margin-top:12px;
@@ -179,7 +275,7 @@ body {
   gap:12px;
   border-radius:16px;
   border:1px solid #bca96c55;
-  background:linear-gradient(110deg,#354632,#293d2d,#253629);
+  background:linear-gradient(110deg,#354b32,#293d2d,#253629);
   box-shadow:0 8px 22px #0003;
 }
 
@@ -220,15 +316,101 @@ body {
   cursor:pointer;
 }
 
-.summon:active,.pandora-art:active {
-  transform:scale(.95);
-}
-
 .summon:disabled {
   opacity:.4;
 }
 
-/* SMALL DETAILS */
+.summon:active {
+  transform:scale(.95);
+}
+
+/* SUMMON ANIMATION */
+
+@keyframes creatureAppear {
+  0% {
+    opacity:0;
+    transform:scale(.1) rotate(-25deg);
+    filter:brightness(3);
+  }
+  65% {
+    opacity:1;
+    transform:scale(1.3) rotate(8deg);
+    filter:brightness(2);
+  }
+  100% {
+    opacity:1;
+    transform:scale(1);
+    filter:brightness(1);
+  }
+}
+
+.cell.summoning .creature {
+  animation:creatureAppear .65s cubic-bezier(.2,1.5,.4,1);
+}
+
+.cell.summoning {
+  border-color:#b8e9a0;
+  box-shadow:0 0 24px #a5e58c99;
+}
+
+@keyframes mergePop {
+  0% {transform:scale(.3);opacity:0}
+  65% {transform:scale(1.35);opacity:1}
+  100% {transform:scale(1);opacity:1}
+}
+
+.cell.merging .creature {
+  animation:mergePop .45s ease-out;
+}
+
+@keyframes boxShake {
+  0%,100% {transform:rotate(0) scale(1)}
+  25% {transform:rotate(-10deg) scale(1.12)}
+  50% {transform:rotate(10deg) scale(1.16)}
+  75% {transform:rotate(-5deg) scale(1.08)}
+}
+
+.pandora-art.shaking {
+  animation:boxShake .4s ease;
+}
+
+/* PARTICLES */
+
+.particle {
+  position:fixed;
+  z-index:10000;
+  pointer-events:none;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#d7f5a5;
+  box-shadow:0 0 10px #c6f5a0;
+  animation:particleFly .65s ease-out forwards;
+}
+
+@keyframes particleFly {
+  to {
+    opacity:0;
+    transform:translate(var(--x),var(--y)) scale(0);
+  }
+}
+
+/* MERGE FLASH */
+
+.merge-flash {
+  position:fixed;
+  z-index:9998;
+  pointer-events:none;
+  border-radius:50%;
+  background:#d9ffad;
+  box-shadow:0 0 35px 20px #a9ef82aa;
+  animation:flash .45s ease-out forwards;
+}
+
+@keyframes flash {
+  from {opacity:1;transform:scale(.1)}
+  to {opacity:0;transform:scale(2.5)}
+}
 
 .stats {
   display:flex;
@@ -258,12 +440,17 @@ body {
   pointer-events:none;
   transition:.2s;
   white-space:nowrap;
-  z-index:10;
+  z-index:100001;
 }
 
 .notice.show {
   opacity:1;
   transform:translateX(-50%) translateY(0);
+}
+
+@keyframes fadeIn {
+  from {opacity:0;transform:translateY(-5px)}
+  to {opacity:1;transform:translateY(0)}
 }
 
 @media(min-width:600px) {
@@ -290,9 +477,12 @@ body {
   <section class="energy-panel">
     <div class="energy-top">
       <span>🍃 ⚡ Energi</span>
-      <span class="energy-number">
-        <span id="energyText">1000</span> / 1000
-      </span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="energy-number">
+          <span id="energyText">1000</span> / 1000
+        </span>
+        <button class="settings-button" id="settingsBtn">⚙️</button>
+      </div>
     </div>
 
     <div class="energy-bar">
@@ -305,18 +495,39 @@ body {
     </div>
   </section>
 
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-title">⚙️ Pengaturan</div>
+
+    <div class="setting-row">
+      <span>🎵 Musik latar</span>
+      <input type="checkbox" id="musicToggle" checked>
+    </div>
+
+    <div class="setting-row">
+      <span>🔔 Sound effect</span>
+      <input type="checkbox" id="sfxToggle" checked>
+    </div>
+
+    <div class="setting-row">
+      <span>Volume musik</span>
+      <input type="range" id="musicVolume" min="0" max="100" value="25">
+    </div>
+
+    <div class="setting-row">
+      <span>Volume efek suara</span>
+      <input type="range" id="sfxVolume" min="0" max="100" value="65">
+    </div>
+  </div>
+
   <section class="board-section">
     <div class="board" id="board"></div>
   </section>
 
   <section class="pandora">
     <div class="pandora-art" id="pandoraArt">🎁</div>
-
     <div class="pandora-info">
       <div class="pandora-name">🍃 Pandora Box</div>
-      <button class="summon" id="summonBtn">
-        SUMMON · ⚡ 1
-      </button>
+      <button class="summon" id="summonBtn">SUMMON · ⚡ 1</button>
     </div>
   </section>
 
@@ -331,11 +542,9 @@ body {
 <div class="notice" id="notice"></div>
 
 <script>
-
-// =====================================
-// CREATURE COLLECTION
-// Ganti emoji dengan gambar nanti.
-// =====================================
+/* =====================================
+   CREATURE COLLECTION
+===================================== */
 
 const creatures = [
   {name:"Sprout",emoji:"🐣"},
@@ -359,8 +568,15 @@ const SAVE_KEY = "mythic_merge_save";
 
 const $ = id => document.getElementById(id);
 
-let selectedDrag = null;
+let game;
+let dragData = null;
+let dragGhost = null;
+let animatedSlot = -1;
 let noticeTimer;
+
+/* =====================================
+   SAVE SYSTEM
+===================================== */
 
 function freshState() {
   return {
@@ -376,8 +592,8 @@ function loadGame() {
   try {
     const data = JSON.parse(localStorage.getItem(SAVE_KEY));
 
-    if (!data || !Array.isArray(data.cells) ||
-        data.cells.length !== SIZE) return freshState();
+    if(!data || !Array.isArray(data.cells) ||
+       data.cells.length !== SIZE) return freshState();
 
     return {
       energy:Math.max(0,Math.min(MAX_ENERGY,Number(data.energy)||0)),
@@ -390,13 +606,12 @@ function loadGame() {
       summons:Number(data.summons)||0,
       merges:Number(data.merges)||0
     };
-
   } catch {
     return freshState();
   }
 }
 
-let game = loadGame();
+game = loadGame();
 
 function saveGame() {
   try {
@@ -404,9 +619,9 @@ function saveGame() {
   } catch(e) {}
 }
 
-// =====================================
-// ENERGY
-// =====================================
+/* =====================================
+   ENERGY
+===================================== */
 
 function regenerate() {
   const now = Date.now();
@@ -419,11 +634,7 @@ function regenerate() {
     const gained = Math.floor(elapsed/REGEN_TIME);
 
     if(gained > 0) {
-      game.energy = Math.min(
-        MAX_ENERGY,
-        game.energy+gained
-      );
-
+      game.energy = Math.min(MAX_ENERGY,game.energy+gained);
       game.lastEnergyAt += gained*REGEN_TIME;
     }
 
@@ -439,7 +650,6 @@ function updateEnergy() {
   regenerate();
 
   $("energyText").textContent = game.energy;
-
   $("energyBar").style.width =
     (game.energy/MAX_ENERGY*100)+"%";
 
@@ -455,9 +665,9 @@ function updateEnergy() {
   }
 }
 
-// =====================================
-// CREATURE RENDER
-// =====================================
+/* =====================================
+   RENDER BOARD
+===================================== */
 
 function getCreature(level) {
   return creatures[Math.min(level-1,creatures.length-1)];
@@ -469,11 +679,13 @@ function render() {
   const board = $("board");
   board.innerHTML = "";
 
-  game.cells.forEach((item,index) => {
-
+  game.cells.forEach((item,index)=>{
     const cell = document.createElement("div");
 
-    cell.className = "cell"+(!item?" empty":"");
+    cell.className =
+      "cell"+(!item?" empty":"")+
+      (animatedSlot === index?" summoning":"");
+
     cell.dataset.index = index;
 
     if(item) {
@@ -499,111 +711,129 @@ function render() {
     game.energy < 1 || count >= SIZE;
 }
 
-// =====================================
-// TOUCH + MOUSE DRAG SYSTEM
-// Berlaku untuk Android, iOS dan PC.
-// =====================================
+/* =====================================
+   FLOATING DRAG SYSTEM
+===================================== */
 
 const board = $("board");
 
-board.addEventListener("pointerdown",event => {
-
+board.addEventListener("pointerdown",event=>{
   const cell = event.target.closest(".cell");
 
-  if(!cell) return;
+  if(!cell || dragData) return;
 
-  const index = Number(cell.dataset.index);
+  const from = Number(cell.dataset.index);
 
-  if(!game.cells[index]) return;
+  if(!game.cells[from]) return;
 
-  selectedDrag = {
-    from:index,
-    pointerId:event.pointerId
+  const rect = cell.getBoundingClientRect();
+
+  dragData = {
+    from,
+    pointerId:event.pointerId,
+    startX:event.clientX,
+    startY:event.clientY,
+    dragging:false
   };
 
+  // Floating copy of creature
+  dragGhost = cell.cloneNode(true);
+  dragGhost.className = "drag-ghost lift";
+
+  dragGhost.style.width = rect.width+"px";
+  dragGhost.style.height = rect.height+"px";
+  dragGhost.style.left = event.clientX+"px";
+  dragGhost.style.top = event.clientY+"px";
+
+  document.body.appendChild(dragGhost);
+
   cell.classList.add("dragging");
-
-  if(event.pointerType === "mouse") {
-    event.preventDefault();
-  }
-
 });
 
-document.addEventListener("pointermove",event => {
+document.addEventListener("pointermove",event=>{
+  if(!dragData || !dragGhost) return;
 
-  if(!selectedDrag) return;
+  if(event.pointerId !== dragData.pointerId) return;
 
-  const target = document.elementFromPoint(
-    event.clientX,
-    event.clientY
+  const distance = Math.hypot(
+    event.clientX-dragData.startX,
+    event.clientY-dragData.startY
   );
+
+  if(distance > 5) dragData.dragging = true;
+
+  if(!dragData.dragging) return;
+
+  dragGhost.style.left = event.clientX+"px";
+  dragGhost.style.top = event.clientY+"px";
 
   document.querySelectorAll(".cell.drag-over")
     .forEach(el=>el.classList.remove("drag-over"));
 
-  const cell = target?.closest(".cell");
-
-  if(cell) {
-    const to = Number(cell.dataset.index);
-
-    if(to !== selectedDrag.from) {
-      cell.classList.add("drag-over");
-    }
-  }
-
-});
-
-document.addEventListener("pointerup",event => {
-
-  if(!selectedDrag) return;
-
-  const from = selectedDrag.from;
-
   const target = document.elementFromPoint(
-    event.clientX,
-    event.clientY
+    event.clientX,event.clientY
   );
 
-  const cell = target?.closest(".cell");
+  const targetCell = target?.closest(".cell");
 
-  const to = cell ? Number(cell.dataset.index) : -1;
+  if(targetCell) {
+    const to = Number(targetCell.dataset.index);
 
-  selectedDrag = null;
+    if(to !== dragData.from) {
+      targetCell.classList.add("drag-over");
+    }
+  }
+},{passive:true});
+
+document.addEventListener("pointerup",event=>{
+  if(!dragData) return;
+
+  if(event.pointerId !== dragData.pointerId) return;
+
+  const from = dragData.from;
+  const wasDragging = dragData.dragging;
+
+  const target = document.elementFromPoint(
+    event.clientX,event.clientY
+  );
+
+  const targetCell = target?.closest(".cell");
+  const to = targetCell ? Number(targetCell.dataset.index):-1;
+
+  cleanupDrag();
+
+  if(wasDragging && to >= 0 && to !== from) {
+    moveOrMerge(from,to);
+  }
+});
+
+function cleanupDrag() {
+  if(dragGhost) {
+    dragGhost.remove();
+    dragGhost = null;
+  }
 
   document.querySelectorAll(".cell").forEach(el=>{
     el.classList.remove("dragging","drag-over");
   });
 
-  if(to < 0 || to === from) return;
+  dragData = null;
+}
 
-  moveOrMerge(from,to);
+document.addEventListener("pointercancel",cleanupDrag);
 
-});
-
-document.addEventListener("pointercancel",() => {
-
-  selectedDrag = null;
-
-  document.querySelectorAll(".cell").forEach(el=>{
-    el.classList.remove("dragging","drag-over");
-  });
-
-});
-
-// =====================================
-// MOVE OR MERGE
-// =====================================
+/* =====================================
+   MOVE AND MERGE
+===================================== */
 
 function moveOrMerge(from,to) {
-
   const a = game.cells[from];
   const b = game.cells[to];
 
   if(!a) return;
 
-  // Pindah ke slot kosong
+  // Move to empty cell
   if(!b) {
-
     game.cells[to] = a;
     game.cells[from] = null;
 
@@ -612,39 +842,87 @@ function moveOrMerge(from,to) {
     return;
   }
 
-  // Merge karakter yang levelnya sama
+  // Merge equal levels
   if(a.level === b.level) {
 
     if(a.level >= 12) {
-      showNotice("✨ Level maksimum!");
+      showNotice("Level maksimum!");
       return;
     }
 
-    const newLevel = a.level+1;
+    const rect = board.children[to].getBoundingClientRect();
 
-    game.cells[to] = {level:newLevel};
+    game.cells[to] = {level:a.level+1};
     game.cells[from] = null;
-
     game.merges++;
 
     saveGame();
     render();
 
-    const creature = getCreature(newLevel);
+    // Merge animation
+    const target = board.children[to];
+    target.classList.add("merging");
 
+    createMergeFlash(
+      rect.left+rect.width/2,
+      rect.top+rect.height/2
+    );
+
+    createParticles(
+      rect.left+rect.width/2,
+      rect.top+rect.height/2,
+      15
+    );
+
+    mergeSound();
+
+    const creature = getCreature(a.level+1);
     showNotice("✨ "+creature.name+" ditemukan!");
 
     return;
   }
-
 }
 
-// =====================================
-// PANDORA BOX
-// =====================================
+/* =====================================
+   PARTICLES AND EFFECTS
+===================================== */
+
+function createParticles(x,y,count=10) {
+  for(let i=0;i<count;i++) {
+    const p = document.createElement("div");
+    p.className = "particle";
+
+    p.style.left = x+"px";
+    p.style.top = y+"px";
+
+    p.style.setProperty("--x",(Math.random()-.5)*130+"px");
+    p.style.setProperty("--y",(Math.random()-.5)*130+"px");
+
+    document.body.appendChild(p);
+
+    setTimeout(()=>p.remove(),750);
+  }
+}
+
+function createMergeFlash(x,y) {
+  const flash = document.createElement("div");
+  flash.className = "merge-flash";
+
+  flash.style.width = "35px";
+  flash.style.height = "35px";
+  flash.style.left = (x-17)+"px";
+  flash.style.top = (y-17)+"px";
+
+  document.body.appendChild(flash);
+
+  setTimeout(()=>flash.remove(),500);
+}
+
+/* =====================================
+   PANDORA SUMMON
+===================================== */
 
 function summon() {
-
   regenerate();
 
   if(game.energy < 1) {
@@ -660,28 +938,42 @@ function summon() {
   }
 
   game.energy--;
-
   game.cells[slot] = {level:1};
-
   game.summons++;
+
+  animatedSlot = slot;
 
   saveGame();
   render();
 
-  $("pandoraArt").animate([
-    {transform:"scale(1) rotate(0deg)"},
-    {transform:"scale(1.12) rotate(-8deg)"},
-    {transform:"scale(1)"}
-  ],{duration:350});
+  // Pandora shake
+  const box = $("pandoraArt");
+  box.classList.remove("shaking");
+  void box.offsetWidth;
+  box.classList.add("shaking");
 
+  // Summon particles
+  const rect = board.children[slot].getBoundingClientRect();
+
+  createParticles(
+    rect.left+rect.width/2,
+    rect.top+rect.height/2,
+    18
+  );
+
+  summonSound();
+
+  setTimeout(()=>{
+    animatedSlot = -1;
+    render();
+  },750);
 }
 
-// =====================================
-// NOTICE
-// =====================================
+/* =====================================
+   NOTIFICATION
+===================================== */
 
 function showNotice(message) {
-
   const el = $("notice");
 
   el.textContent = message;
@@ -692,19 +984,215 @@ function showNotice(message) {
   noticeTimer = setTimeout(()=>{
     el.classList.remove("show");
   },1800);
-
 }
 
-// =====================================
-// EVENTS
-// =====================================
+/* =====================================
+   AUDIO SYSTEM
+   Original synthesized ambient music
+===================================== */
+
+let audioContext = null;
+let musicBus = null;
+let sfxBus = null;
+let musicTimer = null;
+let musicStep = 0;
+
+let audioSettings = {
+  music:true,
+  sfx:true,
+  musicVolume:.25,
+  sfxVolume:.65
+};
+
+function initAudio() {
+  if(audioContext) return;
+
+  const AudioCtx = window.AudioContext ||
+                   window.webkitAudioContext;
+
+  if(!AudioCtx) return;
+
+  audioContext = new AudioCtx();
+
+  musicBus = audioContext.createGain();
+  sfxBus = audioContext.createGain();
+
+  musicBus.connect(audioContext.destination);
+  sfxBus.connect(audioContext.destination);
+
+  updateAudioVolumes();
+}
+
+function updateAudioVolumes() {
+  if(!audioContext) return;
+
+  musicBus.gain.setTargetAtTime(
+    audioSettings.music ? audioSettings.musicVolume:0,
+    audioContext.currentTime,.08
+  );
+
+  sfxBus.gain.setTargetAtTime(
+    audioSettings.sfx ? audioSettings.sfxVolume:0,
+    audioContext.currentTime,.04
+  );
+}
+
+function tone(freq,duration,volume=.15,type="sine",bus=sfxBus) {
+  if(!audioContext || !bus) return;
+
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq,audioContext.currentTime);
+
+  gain.gain.setValueAtTime(volume,audioContext.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    .001,audioContext.currentTime+duration
+  );
+
+  osc.connect(gain);
+  gain.connect(bus);
+
+  osc.start();
+  osc.stop(audioContext.currentTime+duration);
+}
+
+function summonSound() {
+  initAudio();
+  if(!audioContext || !audioSettings.sfx) return;
+
+  tone(520,.2,.22);
+  setTimeout(()=>tone(780,.25,.18),90);
+  setTimeout(()=>tone(1050,.35,.13),180);
+}
+
+function mergeSound() {
+  initAudio();
+  if(!audioContext || !audioSettings.sfx) return;
+
+  tone(400,.22,.22);
+  setTimeout(()=>tone(620,.25,.2),80);
+  setTimeout(()=>tone(880,.35,.2),160);
+  setTimeout(()=>tone(1200,.45,.13),250);
+}
+
+/* Forest ambient melody */
+const melody = [
+  261.63,329.63,392,329.63,
+  293.66,349.23,440,349.23,
+  261.63,392,523.25,392,
+  293.66,440,523.25,440
+];
+
+function playMusicNote(freq) {
+  if(!audioContext || !audioSettings.music) return;
+
+  const now = audioContext.currentTime;
+
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+
+  osc.type = "sine";
+  osc.frequency.value = freq;
+
+  gain.gain.setValueAtTime(.001,now);
+  gain.gain.linearRampToValueAtTime(.055,now+.5);
+  gain.gain.linearRampToValueAtTime(.001,now+3);
+
+  osc.connect(gain);
+  gain.connect(musicBus);
+
+  osc.start(now);
+  osc.stop(now+3.1);
+}
+
+function startMusic() {
+  initAudio();
+  if(!audioContext) return;
+
+  audioContext.resume();
+
+  if(musicTimer) return;
+
+  musicTimer = setInterval(()=>{
+    if(!audioSettings.music) return;
+
+    playMusicNote(melody[musicStep%melody.length]);
+    musicStep++;
+  },1500);
+}
+
+function stopMusic() {
+  if(musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
+
+function updateAudio() {
+  initAudio();
+
+  if(!audioContext) return;
+
+  updateAudioVolumes();
+
+  if(audioSettings.music) {
+    startMusic();
+  } else {
+    stopMusic();
+  }
+}
+
+/* =====================================
+   SETTINGS
+===================================== */
+
+$("settingsBtn").addEventListener("click",()=>{
+  $("settingsPanel").classList.toggle("open");
+});
+
+$("musicToggle").addEventListener("change",e=>{
+  audioSettings.music = e.target.checked;
+  updateAudio();
+});
+
+$("sfxToggle").addEventListener("change",e=>{
+  audioSettings.sfx = e.target.checked;
+  updateAudio();
+});
+
+$("musicVolume").addEventListener("input",e=>{
+  audioSettings.musicVolume = e.target.value/100;
+  updateAudioVolumes();
+});
+
+$("sfxVolume").addEventListener("input",e=>{
+  audioSettings.sfxVolume = e.target.value/100;
+  updateAudioVolumes();
+});
+
+// iPhone Safari requires user interaction for audio
+document.addEventListener("pointerdown",()=>{
+  initAudio();
+
+  if(audioContext && audioContext.state==="suspended") {
+    audioContext.resume();
+  }
+
+  if(audioSettings.music) startMusic();
+},{once:true});
+
+/* =====================================
+   EVENTS
+===================================== */
 
 $("summonBtn").addEventListener("click",summon);
 $("pandoraArt").addEventListener("click",summon);
 
-// =====================================
-// START
-// =====================================
+/* =====================================
+   START
+===================================== */
 
 render();
 
