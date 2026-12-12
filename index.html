@@ -45,6 +45,7 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .req-lv{font-size:8px;font-weight:800;line-height:1;padding:2px 4px;border-radius:8px;color:#1f2f22}
 .req.beast .req-lv{background:#e9c58a}
 .req.nature .req-lv{background:#b4dc98}
+.req.dark .req-lv{background:#c9a8e8}
 .req.has{border-color:#f3e08a;box-shadow:0 0 8px #f3e08a66}
 .req.done .req-emoji{opacity:.28;filter:grayscale(1)}
 .req.done .req-lv{opacity:.45}
@@ -57,7 +58,7 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .drag-ghost{position:fixed;z-index:99999;pointer-events:none;font-size:46px;line-height:1;transform:translate(-50%,-50%) scale(1.25);filter:drop-shadow(0 8px 8px #000a);will-change:left,top}
 
 /* Box summon di bawah papan */
-.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .box-card{min-width:0;border:0;border-radius:16px;padding:0;background:none;color:var(--text);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .box-card:active{transform:scale(.97)}
 .box-card.cooling{cursor:default}
@@ -67,6 +68,7 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .cooldown-veil{position:absolute;left:0;right:0;bottom:0;height:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#000000a8,#0000008c)}
 .cooldown-veil::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#ffffff40}
 .box-thumb{width:76px;height:76px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);border:1px solid #e9d99c55;overflow:hidden}
+.box-card[data-type=dark] .box-thumb{background:radial-gradient(circle,#8a62b0,#4a2f68 70%,#1f1230);border-color:#c9a8e855}
 .box-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .box-thumb .fallback{font-size:42px;pointer-events:none}
 .box-name{font-weight:800;font-size:13px;color:#f0e5bd}
@@ -146,6 +148,16 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
   <span class="box-name">Nature Box</span>
   <span class="box-quota" id="natureQuota" hidden>70 / 70</span>
  </button>
+
+ <button class="box-card" id="darkBox" data-type="dark">
+  <span class="box-thumb">
+   <span class="cooldown-veil"></span>
+   <img src="assets/box-dark.png" alt="Dark Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="fallback" style="display:none">👻</span>
+  </span>
+  <span class="box-name">Dark Box</span>
+  <span class="box-quota" id="darkQuota" hidden>70 / 70</span>
+ </button>
 </section>
 
 <div class="stats">
@@ -173,6 +185,20 @@ const collections={
   {name:"Eternal",emoji:"🌟"},
   {name:"Divine",emoji:"🔮"}
  ],
+ dark:[
+  {name:"Hantu",emoji:"👻"},
+  {name:"Pixel Imp",emoji:"👾"},
+  {name:"Alien",emoji:"👽"},
+  {name:"Oni",emoji:"👹"},
+  {name:"Badut Gelap",emoji:"🤡"},
+  {name:"Robot Rusak",emoji:"🤖"},
+  {name:"Labu Jahat",emoji:"🎃"},
+  {name:"Zombi",emoji:"🧟"},
+  {name:"Iblis",emoji:"😈"},
+  {name:"Tengkorak",emoji:"💀"},
+  {name:"Mata Gelap",emoji:"🧿"},
+  {name:"Semesta Gelap",emoji:"🌌"}
+ ],
  nature:[
   {name:"Daun",emoji:"🍃"},
   {name:"Rumput",emoji:"🌱"},
@@ -189,8 +215,13 @@ const collections={
  ]
 };
 
-const BOX_NAMES={beast:"Beast Box",nature:"Nature Box"};
-const TYPES=["beast","nature"];
+const BOX_NAMES={beast:"Beast Box",nature:"Nature Box",dark:"Dark Box"};
+const TYPES=["beast","nature","dark"];
+
+// level tertinggi tiap jenis = jumlah objek di koleksinya (Dark = 10)
+function maxLevel(type){
+ return collections[type]?collections[type].length:12;
+}
 
 const MAX_ENERGY=500;
 const REGEN_TIME=30000;
@@ -208,7 +239,7 @@ const QUEST_MAX_LEVEL=8;
 const QUEST_MAX_REWARD=12;   // hadiah energi maksimal
 const QUEST_RESPAWN_MIN=3000; // quest baru muncul setelah jeda acak (ms)
 const QUEST_RESPAWN_MAX=8000;
-const QUEST_LABEL={beast:"Beast",nature:"Nature"};
+const QUEST_LABEL={beast:"Beast",nature:"Nature",dark:"Dark"};
 const MAX_SUMMONS=70;   // kuota summon PER BOX
 const COOLDOWN=60000;   // cooldown PER BOX (ms)
 const SAVE_KEY="mythic_merge_save";
@@ -224,7 +255,7 @@ function randInt(min,max){
  return Math.floor(Math.random()*(max-min+1))+min;
 }
 
-// Satu quest = 2 permintaan (1 Beast + 1 Nature) dengan level acak,
+// Satu quest = 2 permintaan dari 2 jenis berbeda (acak dari Beast/Nature/Dark) dengan level acak,
 // hadiah energi acak 1-12 (level tinggi tidak mungkin dapat hadiah terlalu kecil)
 function newQuest(existing){
  const taken=[];
@@ -241,7 +272,9 @@ function newQuest(existing){
   return {type,level,done:false};
  };
 
- const reqs=[pick("beast"),pick("nature")];
+ const types=TYPES.slice().sort(()=>Math.random()-.5).slice(0,2)
+  .sort((a,b)=>TYPES.indexOf(a)-TYPES.indexOf(b));
+ const reqs=[pick(types[0]),pick(types[1])];
  const top=Math.max(reqs[0].level,reqs[1].level);
  return {reqs,reward:randInt(Math.max(1,top-3),QUEST_MAX_REWARD)};
 }
@@ -271,7 +304,7 @@ function cleanQuests(raw){
   const reqs=[];
   for(const r of q.reqs){
    if(!r||!TYPES.includes(r.type)||!Number.isFinite(Number(r.level)))return freshQuests();
-   reqs.push({type:r.type,level:Math.max(1,Math.min(12,Number(r.level))),done:!!r.done});
+   reqs.push({type:r.type,level:Math.max(1,Math.min(maxLevel(r.type),Number(r.level))),done:!!r.done});
   }
   out.push({reqs,reward:Math.max(1,Math.min(QUEST_MAX_REWARD,Number(q.reward)))});
  }
@@ -281,7 +314,8 @@ function cleanQuests(raw){
 function freshBoxes(){
  return {
   beast:{used:0,cd:0},
-  nature:{used:0,cd:0}
+  nature:{used:0,cd:0},
+  dark:{used:0,cd:0}
  };
 }
 
@@ -322,7 +356,7 @@ function loadGame(){
 
   let boxes;
   if(d.boxes){
-   boxes={beast:cleanBox(d.boxes.beast),nature:cleanBox(d.boxes.nature)};
+   boxes={beast:cleanBox(d.boxes.beast),nature:cleanBox(d.boxes.nature),dark:cleanBox(d.boxes.dark)};
   }else{
    // save lama (kuota bersama) -> dipindah ke Beast Box
    boxes=freshBoxes();
@@ -335,8 +369,8 @@ function loadGame(){
    cells:rawCells.map(item=>{
     if(!item||!Number.isFinite(Number(item.level)))return null;
     return {
-     type:item.type==="nature"?"nature":"beast",
-     level:Math.max(1,Math.min(12,Number(item.level)))
+     type:TYPES.includes(item.type)?item.type:"beast",
+     level:Math.max(1,Math.min(maxLevel(TYPES.includes(item.type)?item.type:"beast"),Number(item.level)))
     };
    }),
    summons:Number(d.summons)||0,
@@ -474,7 +508,7 @@ function findMergePair(){
  const groups={};
 
  game.cells.forEach((it,i)=>{
-  if(!it||it.level>=12)return;
+  if(!it||it.level>=maxLevel(it.type))return;
   const key=it.type+":"+it.level;
   (groups[key]=groups[key]||[]).push(i);
  });
@@ -728,6 +762,7 @@ function summon(type){
 
 $("beastBox").addEventListener("click",()=>summon("beast"));
 $("natureBox").addEventListener("click",()=>summon("nature"));
+$("darkBox").addEventListener("click",()=>summon("dark"));
 
 /* ---------- Drag and drop ---------- */
 const board=$("board");
@@ -861,7 +896,7 @@ function moveOrMerge(from,to){
  }
 
  if(a.type!==b.type){
-  showNotice("Jenis berbeda! Beast dan Nature tidak bisa digabung.");
+  showNotice("Jenis berbeda! Hanya objek sejenis yang bisa digabung.");
   return;
  }
 
@@ -870,7 +905,7 @@ function moveOrMerge(from,to){
   return;
  }
 
- if(a.level>=12){
+ if(a.level>=maxLevel(a.type)){
   showNotice("Level maksimum!");
   return;
  }
