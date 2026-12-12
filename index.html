@@ -2,628 +2,1213 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191919">
-<meta name="description" content="Be a Father — game cerita interaktif tentang keluarga, pilihan, dan masa depan.">
-<title>Be a Father — Interactive Story</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#102319">
+<title>Mythic Merge</title>
 <style>
-:root{
-  color-scheme:dark;
-  --ink:#ececec;--muted:#9a9a9a;--card:#202020;--line:#2e2e2e;
-  --teal:#5cc2b4;--gold:#d9a74f;--rose:#d07a7a;
-}
+:root{--bg:#102319;--panel:#203a2b;--green:#a9d88e;--gold:#e8d69d;--text:#f1f5e9}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0}
-body{background:#191919;color:var(--ink);font-family:Arial,Helvetica,system-ui,sans-serif;min-height:100vh}
-button{font:inherit;cursor:pointer}
-.app{max-width:480px;margin:0 auto;padding:8px}
+body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 50% 0%,#365b3b,transparent 55%),linear-gradient(160deg,#182f22,#0b1812 85%);overflow-x:hidden}
+.game{width:100%;max-width:560px;margin:auto}
+.energy-panel{background:linear-gradient(110deg,#294832,#1c3425);border:1px solid #a9d88e40;border-radius:14px;padding:10px 13px;margin-bottom:12px}
+.energy-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:7px}
+.energy-number{color:var(--gold);font-weight:800;font-size:14px}
+.settings-button{width:34px;height:34px;border:1px solid #b8d49b55;border-radius:50%;background:#344e37;color:white;font-size:17px;cursor:pointer}
+.energy-bar{height:7px;border-radius:20px;background:#0c1b14;overflow:hidden}
+#energyBar{height:100%;width:100%;background:linear-gradient(90deg,#80b77c,#d4e9a0);border-radius:20px}
+.energy-bottom{display:flex;justify-content:space-between;font-size:9px;color:#b2c9aa;margin-top:6px}
+.settings-panel{display:none;background:#203a2b;border:1px solid #a9d88e44;padding:15px;border-radius:15px;margin-bottom:12px}
+.settings-panel.open{display:block}
+.settings-title{font-weight:800;font-size:13px;color:#e8eacb;margin-bottom:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0;font-size:12px;color:#dce8d6}
+.setting-row input[type=checkbox]{width:19px;height:19px;accent-color:#9bcf91}
+.setting-row input[type=range]{width:110px;accent-color:#9bcf91}
+.board-section{background:linear-gradient(145deg,#263f2e,#172a20);border:1px solid #a9d88e35;border-radius:18px;padding:9px;box-shadow:0 12px 30px #0004}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;container-type:inline-size;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell{position:relative;min-width:0;aspect-ratio:1;border:1px solid #ffffff13;border-radius:11px;background:linear-gradient(145deg,#1b3022,#14251b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell.empty{background:#102219;border:1px solid #ffffff0b}
+.cell.dragging{opacity:.18}
+.cell.drag-over{border:2px solid #c3efa2;background:#405e3d;box-shadow:0 0 18px #a4d78b88;transform:scale(.96)}
+.creature{font-size:clamp(26px,9vw,52px);font-size:11.5cqw;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
 
-/* ===== Layar cerita (gaya visual novel) ===== */
-.vn{position:relative;height:calc(100vh - 16px);height:calc(100dvh - 16px);min-height:560px;max-height:880px;border-radius:18px;overflow:hidden;background:#101312;border:1px solid #2c2c2c;box-shadow:0 12px 35px rgba(0,0,0,.55);isolation:isolate}
-.stage{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 50% 28%,#26403c 0%,#161b1a 62%,#0e1110 100%)}
-.stage>*{animation:fade .45s ease}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-.scene-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block}
-.sprites{position:absolute;left:0;right:0;top:96px;bottom:205px;display:flex;align-items:flex-end;justify-content:center;gap:4px;padding:0 10px}
-.sprite{flex:0 1 48%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:.5;transform:scale(.86);transform-origin:bottom center;transition:opacity .3s,transform .3s}
-.sprite.active{opacity:1;transform:scale(1)}
-.sprite img{max-width:100%;max-height:calc(100% - 24px);object-fit:contain;display:block;filter:drop-shadow(0 8px 14px #0009)}
-.sprite .emoji{font-size:min(28vw,124px);line-height:1;filter:drop-shadow(0 8px 14px #0009)}
-.sprite-name{font:700 11px system-ui;color:#c4cdcc;margin-top:6px;text-shadow:0 1px 3px #000}
-.sprite.active .sprite-name{color:var(--teal)}
-.shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.5) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 48%,rgba(0,0,0,.7) 100%)}
-.vn.is-options .shade{background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,.25) 40%,rgba(0,0,0,.75) 100%)}
+/* Quest di bawah bar energi */
+.quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.quest{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 4px 8px;border-radius:14px;border:1px solid #a9d88e33;background:linear-gradient(145deg,#263f2e,#172a20);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .15s,border-color .2s,background .2s}
+.quest:active{transform:scale(.97)}
+.quest-emoji{font-size:30px;line-height:1.1;filter:drop-shadow(0 3px 3px #0006);pointer-events:none}
+.quest-info{font-size:10px;font-weight:700;color:#d7e5cf;white-space:nowrap;pointer-events:none}
+.quest-reward{font-size:10px;font-weight:800;color:var(--gold);pointer-events:none}
+.quest.ready{border-color:#f3e08a;animation:questReady 1.2s ease-in-out infinite}
+.quest.ready::after{content:"✓";position:absolute;top:5px;right:6px;width:16px;height:16px;border-radius:50%;background:#f3e08a;color:#1c2f21;font-size:10px;font-weight:900;display:grid;place-items:center;line-height:1}
+.quest.drag-over{border-color:#c3efa2;background:#405e3d;transform:scale(.96)}
+.quest.pop{animation:questPop .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes questReady{0%,100%{box-shadow:0 0 0 1px #f3e08a66,0 0 8px #f3e08a44}50%{box-shadow:0 0 0 2px #f3e08acc,0 0 20px #f3e08a99}}
+@keyframes questPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
 
-/* Atas: SKIP, status (saat memilih), lencana */
-.vn-top{position:absolute;z-index:3;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
-.vn-top>*{pointer-events:auto}
-.skip{background:none;border:0;color:#fff;padding:2px 4px;display:flex;flex-direction:column;align-items:center;gap:1px;font:700 10px system-ui;letter-spacing:.1em;text-shadow:0 1px 4px #000a}
-.skip svg{width:30px;height:24px;filter:drop-shadow(0 1px 3px #000a)}
-.vn.is-options .skip{display:none}
-.pills{display:none;flex-wrap:wrap;gap:4px;max-width:calc(100% - 96px);align-content:flex-start}
-.vn.is-options .pills{display:flex}
-.pill{display:flex;align-items:center;gap:5px;background:rgba(10,10,10,.85);color:#fff;font:700 12px system-ui;padding:5px 14px 5px 8px;border-left:2px solid var(--teal);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%)}
-.pill i{font-style:normal;font-size:12px}
-.pill.low{border-left-color:var(--rose)}.pill.low b{color:#f0a0a0}
-.badge{position:relative;flex:none;width:80px;height:80px;background:none;border:0;padding:0;margin-left:auto}
-.badge-ring{--p:75;--c:#5cc2b4;width:78px;height:78px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),#3b3b3b 0);display:grid;place-items:center;box-shadow:0 4px 12px #000a}
-.badge-in{width:64px;height:64px;border-radius:50%;background:#151515;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-top:6px}
-.badge-pct{font:700 11px system-ui;color:#e9c37c}
-.badge-name{font:700 10px system-ui;color:#fff;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge-date{font:700 8px system-ui;color:#97a3a3;letter-spacing:.05em;text-transform:uppercase}
-.heart{position:absolute;left:-8px;top:-5px;width:36px;height:32px;display:grid;place-items:center}
-.heart svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 3px #0008)}
-.heart b{position:relative;font:700 13px system-ui;color:#fff;margin-top:-2px}
+/* Objek yang diseret: hanya objeknya saja, tanpa kotak */
+.drag-ghost{position:fixed;z-index:99999;pointer-events:none;font-size:46px;line-height:1;transform:translate(-50%,-50%) scale(1.25);filter:drop-shadow(0 8px 8px #000a);will-change:left,top}
 
-/* Keterangan bab (muncul sebentar) */
-.caption{position:absolute;z-index:2;left:50%;top:104px;transform:translateX(-50%);max-width:88%;text-align:center;pointer-events:none;opacity:0;padding:7px 16px;background:rgba(0,0,0,.55);border-top:1px solid #ffffff2a;border-bottom:1px solid #ffffff2a}
-.caption small{display:block;font:700 9px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--teal)}
-.caption strong{display:block;font:600 15px Arial,Helvetica,system-ui,sans-serif;margin-top:3px}
-.caption.show{animation:cap 3.2s ease forwards}
-@keyframes cap{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}78%{opacity:1}100%{opacity:0}}
-.vn.is-options .caption{display:none}
+/* Box summon di bawah papan */
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.box-card{min-width:0;border:0;border-radius:16px;padding:0;background:none;color:var(--text);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.box-card:active{transform:scale(.97)}
+.box-card.cooling{cursor:default}
+/* Angka kuota disembunyikan (logika tetap jalan), diganti tirai gelap cooldown */
+.box-quota{display:none}
+.box-thumb{position:relative}
+.cooldown-veil{position:absolute;left:0;right:0;bottom:0;height:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,#000000a8,#0000008c)}
+.cooldown-veil::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:#ffffff40}
+.box-thumb{width:76px;height:76px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);border:1px solid #e9d99c55;overflow:hidden}
+.box-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.box-thumb .fallback{font-size:42px;pointer-events:none}
+.box-name{font-weight:800;font-size:13px;color:#f0e5bd}
+.box-quota{font-size:10px;color:#c5d4b9}
+.box-card.shaking .box-thumb{animation:boxShake .4s ease}
+@keyframes boxShake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-10deg) scale(1.12)}50%{transform:rotate(10deg) scale(1.16)}75%{transform:rotate(-5deg) scale(1.08)}}
 
-/* Bawah: opsi + kotak dialog */
-.vn-bottom{position:absolute;z-index:3;left:10px;right:10px;bottom:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:none}
-.vn-bottom>*{pointer-events:auto}
-.choices{display:none;flex-direction:column;gap:6px}
-.vn.is-options .choices{display:flex}
-.opt{position:relative;border:0;text-align:left;color:#fff;padding:9px 30px 9px 46px;min-height:50px;display:flex;align-items:center;background:rgba(8,8,8,.9);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);transition:background .15s}
-.opt:hover,.opt:focus-visible{background:rgba(24,48,44,.95)}
-.opt:active{background:rgba(32,70,64,.98)}
-.opt .bub{position:absolute;left:9px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center}
-.opt .bub svg{width:20px;height:20px}
-.opt strong{display:block;font:600 13.5px/1.35 Arial,Helvetica,system-ui,sans-serif}
-.opt small{display:block;margin-top:3px;color:#a7b2b3;font:11px/1.35 system-ui}
-.dbox{position:relative;margin-top:12px;padding:18px 14px 12px;background:rgba(16,16,16,.84);border:1px solid rgba(255,255,255,.13);border-radius:4px}
-.speaker{position:absolute;left:-1px;top:-13px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:6px 24px 6px 12px;background:rgba(0,0,0,.92);clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);font:700 10px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
-.narration .rest{visibility:hidden}
-.narration{font:15px/1.6 Arial,Helvetica,system-ui,sans-serif;color:#f1f1f1;white-space:pre-line;max-height:34vh;overflow-y:auto}
-.subnote{font:italic 12.5px/1.5 Arial,Helvetica,system-ui,sans-serif;color:#a9b3b5;margin-top:8px}
-.subnote:empty{display:none}
-.next{display:block;margin:10px 0 0 auto;border:0;color:#fff;background:#2d8479;font:700 12px system-ui;letter-spacing:.06em;padding:9px 26px 9px 20px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%)}
-.next:hover{background:#37998c}
-.vn.is-options .next{display:none}
-.vn.is-options .dbox{display:none}
-
-/* ===== Panel status (dibuka dari lencana) & popup ===== */
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;background:#2f2f2f;border:1px solid #444;color:white;padding:11px 16px;border-radius:99px;font:12px system-ui;transition:.25s;pointer-events:none;z-index:30}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.overlay{position:fixed;inset:0;background:#000000b8;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
-.overlay.show{display:flex}
-.modal{background:#202020;border:1px solid #333;border-radius:22px;max-width:500px;width:100%;padding:25px;box-shadow:0 25px 80px #0004}
-.modal h2{font:600 26px Arial,Helvetica,system-ui,sans-serif;margin:0 0 10px}
-.modal p{font:15px/1.6 Arial,Helvetica,system-ui,sans-serif;color:#b5bdbf}
-.modal button{background:var(--teal);color:#0f1f1c;border:0;border-radius:12px;padding:12px 18px;cursor:pointer;font:600 13px system-ui}
-.sheet{max-width:420px;max-height:92vh;max-height:92dvh;overflow-y:auto;padding:18px}
-.sheet-brand{font:700 10px system-ui;letter-spacing:.18em;text-transform:uppercase;color:#8fa3a0;margin-bottom:10px}
-.profile-head{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.avatar-mini{width:46px;height:46px;border-radius:15px;background:linear-gradient(145deg,#2c3d38,#3d3029);display:grid;place-items:center;font-size:26px;overflow:hidden;flex:none}
-.avatar-mini img{width:100%;height:100%;object-fit:cover;object-position:center top;display:block}
-.profile-head strong{display:block;font:700 14px system-ui}
-.profile-head small{color:var(--muted);font:12px system-ui}
-.profile-head .x{margin-left:auto;background:#2a2a2a;color:#ddd;width:34px;height:34px;padding:0;border-radius:50%}
-.stats{padding:13px 0 4px}
-.stat{margin:0 0 12px}
-.stat-top{display:flex;justify-content:space-between;gap:8px;font:12px system-ui;color:#a8b0b0;margin-bottom:5px}
-.stat-top b{color:var(--ink)}
-.stat-top .ic,.stat-top .nm{font-style:normal}
-.track{height:8px;border-radius:20px;background:#333;overflow:hidden}
-.fill{height:100%;width:50%;border-radius:20px;background:var(--teal);transition:width .35s}
-.money{background:#1b2a27;border:1px solid #27403a;border-radius:14px;padding:11px 12px;margin-top:10px}
-.money small{display:block;color:#8fb5aa;font:11px system-ui}
-.money strong{font:700 20px system-ui;color:#5fc4b4}
-.goal{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
-.goal h3{font:700 11px system-ui;letter-spacing:.12em;text-transform:uppercase;color:#8a9a9a;margin:0 0 9px}
-.goal-row{display:flex;align-items:flex-start;gap:8px;font:12px/1.45 system-ui;color:#a5aeb0;margin:8px 0}
-.goal-row .dot{width:17px;height:17px;border-radius:50%;border:1px solid #5a6663;flex:none;display:grid;place-items:center;font-size:10px}
-.goal-row.done{color:#5cc2b4}.goal-row.done .dot{background:#5cc2b4;color:#0f1f1c;border-color:#5cc2b4}
-.dayline{font:11px system-ui;color:#7d8688;margin-top:13px}
-.sheet-actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
-.sheet-actions button{flex:1;background:#2a2a2a;color:var(--ink);border:1px solid #3a3a3a;padding:10px 8px;font:600 12px system-ui;white-space:nowrap}
-.modal{max-height:90dvh;overflow-y:auto}#endingText{white-space:pre-line}.modal button+button{margin-left:8px;background:#2a2a2a;color:#ececec}
-.tmsg{font:700 11px system-ui;color:#e9c37c;margin-bottom:3px}.tbar{height:5px;border-radius:3px;background:#d9a74f;transform-origin:left;animation:tb 5s linear forwards;margin-bottom:4px}@keyframes tb{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-@media(max-height:720px){.narration{font-size:14px}.opt{min-height:44px;padding-top:7px;padding-bottom:7px}.opt strong{font-size:13px}}
+.stats{display:flex;justify-content:space-between;padding:12px 4px;color:#a7bca5;font-size:10px}
+.stats strong{color:#e3dda9;font-size:12px}
+.notice{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(15px);background:#344c35;color:#edf5d9;border:1px solid #b9d39b55;border-radius:20px;padding:9px 17px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:100001}
+.notice.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.cell.summoning .creature{animation:creatureAppear .65s cubic-bezier(.2,1.5,.4,1)}
+.cell.summoning{border-color:#b8e9a0;box-shadow:0 0 24px #a5e58c99}
+@keyframes creatureAppear{0%{opacity:0;transform:scale(.1) rotate(-25deg);filter:brightness(3)}65%{opacity:1;transform:scale(1.3) rotate(8deg);filter:brightness(2)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+.cell.merging .creature{animation:mergePop .45s ease-out}
+@keyframes mergePop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:1}}
+.particle{position:fixed;z-index:10000;pointer-events:none;width:7px;height:7px;border-radius:50%;background:#d7f5a5;box-shadow:0 0 10px #c6f5a0;animation:particleFly .65s ease-out forwards}
+@keyframes particleFly{to{opacity:0;transform:translate(var(--x),var(--y)) scale(0)}}
+.merge-flash{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:#d9ffad;box-shadow:0 0 35px 20px #a9ef82aa;animation:flash .45s ease-out forwards}
+@keyframes flash{from{opacity:1;transform:scale(.1)}to{opacity:0;transform:scale(2.5)}}
+/* Hint: dua benda yang bisa digabung bergerak saling mendekat dan menyala */
+.cell.hint{border-color:#f3e08a;animation:hintGlow 1s ease-in-out infinite;z-index:2;overflow:visible}
+.cell.hint .creature{animation:hintNudge 1s ease-in-out infinite}
+@keyframes hintGlow{0%,100%{box-shadow:0 0 0 1px #f3e08a66,0 0 8px #f3e08a44}50%{box-shadow:0 0 0 2px #f3e08acc,0 0 22px #f3e08aaa}}
+@keyframes hintNudge{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--hx,0px),var(--hy,0px)) scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.cell.hint .creature{animation:none}}
+@media(min-width:600px){body{padding:20px}.board{gap:7px}.board-section{padding:13px}.cell{border-radius:14px}}
+@media(max-width:360px){body{padding:8px}.board{gap:5px}.board-section{padding:7px}.cell{border-radius:9px}.box-thumb{width:62px;height:62px}}
 </style>
 </head>
 <body>
-<div class="app">
-  <section class="vn" id="vn">
-    <div class="stage" id="stage"></div>
-    <div class="shade"></div>
-    <div class="vn-top">
-      <button class="skip" id="skipBtn" aria-label="Lewati ke pilihan berikutnya">
-        <svg viewBox="0 0 32 24"><path d="M2 3l12 9-12 9z" fill="#fff"/><path d="M15 3l12 9-12 9z" fill="#fff"/><rect x="28" y="3" width="3" height="18" fill="#fff"/></svg>
-        <span>SKIP</span>
-      </button>
-      <div class="pills" id="pills"></div>
-      <button class="badge" id="badgeBtn" aria-label="Buka status">
-        <span class="badge-ring" id="badgeRing"><span class="badge-in"><span class="badge-pct" id="badgePct">75%</span><span class="badge-name" id="badgeName">Arga</span><span class="badge-date" id="badgeDate">Hari 1</span></span></span>
-        <span class="heart"><svg viewBox="0 0 32 29"><path d="M16 27S2 18 2 9.5A7.5 7.5 0 0 1 16 6.2 7.5 7.5 0 0 1 30 9.5C30 18 16 27 16 27z" fill="#c94b56" stroke="#fff" stroke-width="2"/></svg><b id="heartNum">0</b></span>
-      </button>
-    </div>
-    <div class="caption" id="caption"></div>
-    <div class="vn-bottom">
-      <div class="choices" id="choices"></div>
-      <div class="dbox" id="dbox">
-        <div class="speaker" id="speaker">Narasi</div>
-        <div class="narration" id="narration"></div>
-        <div class="subnote" id="subnote"></div>
-        <button class="next" id="nextBtn">Lanjut ›</button>
-      </div>
-    </div>
-  </section>
-</div>
-<div class="overlay" id="sheet">
-  <div class="modal sheet">
-    <div class="sheet-brand">Be a Father · Status</div>
-    <div class="profile-head"><div class="avatar-mini" id="avatarMini">👨🏻</div><div><strong id="playerNameLabel">Arga</strong><small>Suami · Ayah · 27 tahun</small></div><button class="x" id="sheetClose" aria-label="Tutup">✕</button></div>
-    <div class="stats" id="stats"></div>
-    <div class="money"><small>UANG DI TABUNGAN</small><strong id="cash">Rp 0</strong></div>
-    <div class="goal">
-      <h3>Mimpi keluarga</h3>
-      <div class="goal-row" id="gjob"><span class="dot">1</span><span>Pekerjaan lebih baik dan penghasilan stabil</span></div>
-      <div class="goal-row" id="ghome"><span class="dot">2</span><span>Memiliki rumah sendiri</span></div>
-      <div class="goal-row" id="gvehicle"><span class="dot">3</span><span>Kendaraan keluarga yang lebih layak</span></div>
-      <div class="goal-row" id="gschool"><span class="dot">4</span><span>Pendidikan terbaik untuk anak</span></div>
-    </div>
-    <div class="dayline" id="dayline">Hari 1 · Awal perjalanan</div>
-    <div class="sheet-actions">
-      <button id="nameBtn">Nama pemain</button>
-      <button id="saveBtn">Simpan</button>
-      <button id="resetBtn">Mulai ulang</button>
-      <button id="sndBtn">Suara</button>
-      <button id="galBtn">Galeri ending</button>
-    </div>
+<main class="game">
+
+<section class="energy-panel">
+ <div class="energy-top">
+  <span>🍃 ⚡ Energi</span>
+  <div style="display:flex;align-items:center;gap:10px">
+   <span class="energy-number"><span id="energyText">1000</span> / 1000</span>
+   <button class="settings-button" id="settingsBtn">⚙️</button>
   </div>
+ </div>
+ <div class="energy-bar"><div id="energyBar"></div></div>
+ <div class="energy-bottom"><span>🌿</span><span id="regenText">Penuh</span></div>
+</section>
+
+<div class="settings-panel" id="settingsPanel">
+ <div class="settings-title">⚙️ Pengaturan</div>
+ <div class="setting-row"><span>🎵 Musik latar</span><input type="checkbox" id="musicToggle"></div>
+ <div class="setting-row"><span>🔔 Sound effect</span><input type="checkbox" id="sfxToggle"></div>
+ <div class="setting-row"><span>Volume musik</span><input type="range" id="musicVolume" min="0" max="100"></div>
+ <div class="setting-row"><span>Volume efek suara</span><input type="range" id="sfxVolume" min="0" max="100"></div>
 </div>
-<div class="toast" id="toast"></div>
-<div class="overlay" id="overlay"><div class="modal"><h2 id="endingTitle">Sebuah perjalanan</h2><p id="endingText"></p><button id="continueBtn">Lanjutkan</button><button id="shareBtn">Salin hasil</button></div></div>
-<div class="overlay" id="gallery"><div class="modal"><h2>Galeri Ending</h2><div id="galList"></div><button id="galClose">Tutup</button></div></div>
+
+<section class="quests" id="quests"></section>
+
+<section class="board-section">
+ <div class="board" id="board"></div>
+</section>
+
+<!-- Klik box langsung untuk summon -->
+<section class="boxes">
+ <button class="box-card" id="beastBox" data-type="beast">
+  <span class="box-thumb">
+   <span class="cooldown-veil"></span>
+   <img src="assets/box-beast.png" alt="Beast Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="fallback" style="display:none">🐲</span>
+  </span>
+  <span class="box-name">Beast Box</span>
+  <span class="box-quota" id="beastQuota" hidden>70 / 70</span>
+ </button>
+
+ <button class="box-card" id="natureBox" data-type="nature">
+  <span class="box-thumb">
+   <span class="cooldown-veil"></span>
+   <img src="assets/box-nature.png" alt="Nature Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="fallback" style="display:none">🌿</span>
+  </span>
+  <span class="box-name">Nature Box</span>
+  <span class="box-quota" id="natureQuota" hidden>70 / 70</span>
+ </button>
+</section>
+
+<div class="stats">
+ <span>Summon: <strong id="summonCount">0</strong></span>
+ <span>Merge: <strong id="mergeCount">0</strong></span>
+ <span>🌱 <strong id="boardCount">0/42</strong></span>
+</div>
+</main>
+
+<div class="notice" id="notice"></div>
+
 <script>
-let playerName = "Arga";
-const initial = {money:450000,energy:78,hunger:72,mood:75,health:85,bond:50,day:1,job:false,home:false,vehicle:false,school:false,flags:{},scene:"prolog"};
-let state = {...initial,flags:{}};
-const people = {
- arga:{name:"Arga",emoji:"👨🏻",img:"arga",cls:""},
- maya:{name:"Maya",emoji:"👩🏻",img:"maya",cls:"wife"},
- rani:{name:"Rani",emoji:"🤰🏻",img:"rani",cls:"friend"},
- bayi:{name:"Bayi kecil",emoji:"👶🏻",img:"bayi",cls:"child"},
- bos:{name:"Pak Dimas",emoji:"🧔🏻",img:"bos",cls:""},
- ibu:{name:"Ibu",emoji:"👵🏻",img:"ibu",cls:""}
-};
-const scenes = {
- prolog:{image:"scene1",chapter:"Prolog",title:"Dua Tangis, Satu Janji",time:"Malam yang sama",speaker:"Narasi",active:"arga",other:"maya",
- text:"Malam itu Arga dan Maya mengunjungi Rani, sahabat Maya yang sedang menanti kelahiran anak pertamanya.",
- next:"prolog2",choices:[]},
- prolog2:{image:"scene2",chapter:"Prolog",title:"Dua Tangis, Satu Janji",time:"Malam yang sama",speaker:"Narasi",active:"arga",other:"maya",
- text:"Mereka membawa bingkisan kecil: baju bayi dan selimut lembut.",
- next:"prolog3",choices:[]},
- prolog3:{image:"scene3",chapter:"Prolog",title:"Dua Tangis, Satu Janji",time:"Malam yang sama",speaker:"Narasi",active:"maya",other:"arga",
- text:"Saat bingkisan diserahkan, Maya tiba-tiba terdiam.",
- next:"prolog4",choices:[]},
- prolog4:{image:"scene4",chapter:"Prolog",title:"Dua Tangis, Satu Janji",time:"Malam yang sama",speaker:"Narasi",active:"maya",other:"arga",
- text:"Ia mencengkeram lengan Arga. Nyeri datang, mereda, lalu kembali lebih kuat. Kontraksi.",
- next:"prolog5",choices:[]},
- prolog5:{image:"scene5",chapter:"Prolog",title:"Dua Tangis, Satu Janji",time:"Malam yang sama",speaker:"Narasi",active:"arga",other:"maya",
- text:"Mereka panik dan bergegas menuju rumah sakit.",
- next:"prolog6",choices:[]},
- prolog6:{image:"scene6",chapter:"Prolog",title:"Dua Tangis, Satu Janji",time:"Malam yang sama",speaker:"Narasi",active:"arga",other:"maya",
- text:"Arga menggenggam tangan Maya, berusaha tampak tenang meski jantungnya berdegup kencang.",
- note:"Dua keluarga. Dua persalinan. Satu malam yang mengubah segalanya.",next:"birth",choices:[]},
- birth:{image:"birth",chapter:"Prolog · Lanjutan",title:"Satu Jam yang Berarti",time:"Menjelang dini hari",speaker:"Narasi",active:"maya",other:"arga",
- text:"Arga menunggu di depan ruang persalinan, menatap pintu yang tak kunjung terbuka. [next] Perawat keluar. 'Ibu dan bayinya selamat.' [next] Arga masuk dengan mata berkaca-kaca. Tanggung jawabnya terasa nyata.",
- note:"Putramu lahir. Namanya akan kalian pilih bersama.",choices:[
-  {label:"Peluk Maya dan ucapkan terima kasih.",desc:"Maya merasa didukung.",next:"promise",effects:{mood:8}},
-  {label:"Berjanji akan menjaga masa depan bayimu.",desc:"Tekad baru tumbuh dalam dirimu.",next:"promise",effects:{mood:4,bond:6,flags:{promise:true}}}
- ]},
- promise:{image:"promise",chapter:"Prolog · Janji",title:"Janji Seorang Ayah",time:"Pagi pertama",speaker:"Arga",active:"arga",other:"maya",
- text:"Arga menatap wajah mungil itu. Ia teringat kontrakan sempit dan uang yang cepat habis. [next] Dulu ia selalu bilang, 'Nanti kalau ada rezeki.' Pagi ini, itu tak cukup lagi. [next] Ia berjanji: terus belajar, bekerja dengan benar, dan mau mendengar.",
- note:"Janji ini akan diuji setiap hari.",choices:[
-  {label:"Buat rencana keuangan bersama Maya.",desc:"Keterbukaan menjadi fondasi keluarga.",next:"home",effects:{mood:6,money:-20000,flags:{plan:true}}},
-  {label:"Berjanji cari kerja yang lebih baik.",desc:"Ambisi tumbuh, tetapi jangan lupakan keluarga.",next:"home",effects:{energy:-2,flags:{ambitious:true}}}
- ]},
- home:{image:"home",chapter:"Bab 1 · Tahun-tahun Awal",title:"Rumah Kecil, Mimpi Besar",time:"Tiga tahun kemudian · Pagi",speaker:"Narasi",active:"arga",other:"maya",
- text:"Tiga tahun berlalu. Nara berlarian di kontrakan kecil mereka. Atapnya bocor, tapi tawanya menghangatkan rumah. [next] Arga kerja di gudang. Maya menjual kue pesanan tetangga. Uang selalu pas-pasan. [next] Pagi ini, biaya kelompok bermain Nara naik.",
- note:"Mimpi kalian: kerja stabil, rumah, kendaraan, sekolah Nara.",choices:[
-  {label:"Bicara soal anggaran dengan Maya.",desc:"Mood +5 · Membuka pilihan perencanaan.",next:"budget",effects:{mood:5,flags:{openTalk:true}}},
-  {label:"Ambil lembur sebanyak mungkin.",desc:"Peluang uang lebih besar, energi berkurang.",next:"overtime",effects:{money:150000,energy:-15,hunger:-8,bond:-5}},
-  {label:"Cari lowongan kerja yang lebih baik.",desc:"Membuka jalan karier baru.",next:"jobsearch",effects:{energy:-5,flags:{looking:true}}}
- ]},
- budget:{image:"budget",chapter:"Bab 1 · Keputusan",title:"Angka di Atas Meja",time:"Malam · Rumah kontrakan",speaker:"Maya",active:"maya",other:"arga",
- text:"Maya menulis penghasilan, kebutuhan, dan sisa uang di buku kecilnya. [next] 'Kita nggak harus punya semuanya sekarang, Mas. Aku cuma mau kita tahu arahnya.' [next] Arga sadar, ia tak perlu memikul semuanya sendirian.",choices:[
-  {label:"Sisihkan Rp100.000 untuk tabungan rumah.",desc:"Tabungan bertambah disiplin.",next:"week",effects:{money:-100000,mood:5,flags:{saving:true}}},
-  {label:"Pakai sebagian uang untuk ikut kursus.",desc:"Biaya sekarang, peluang lebih besar nanti.",next:"course",effects:{money:-75000,energy:-5,flags:{course:true}}},
-  {label:"Tunda dulu, ajak keluarga makan sederhana.",desc:"Mood keluarga naik, tabungan belum bertambah.",next:"week",effects:{money:-45000,mood:10,hunger:20,bond:6}},
-  {label:"Ajak Nara bermain sebentar.",desc:"Waktu bersama Nara.",next:"week",effects:{mood:6,bond:8}}
- ]},
- overtime:{image:"overtime",chapter:"Bab 1 · Rutinitas",title:"Lembur yang Panjang",time:"Malam · Gudang",speaker:"Narasi",active:"arga",other:"maya",
- text:"Lembur menambah uang, tapi Arga makin lelah. Sering ia pulang saat Nara sudah tidur. [next] Maya mengirim foto Nara tertidur memeluk gambar keluarga. 'Nara nunggu Ayah.'",choices:[
-  {label:"Batasi lembur, sisihkan waktu untuk keluarga.",desc:"Mood dan energi pulih.",next:"week",effects:{energy:12,mood:10,bond:12,flags:{familyTime:true}}},
-  {label:"Terus lembur demi tabungan.",desc:"Uang bertambah, energi dan mood turun.",next:"week",effects:{money:200000,energy:-18,mood:-8,bond:-12,flags:{late:true}}}
- ]},
- jobsearch:{image:"jobsearch",chapter:"Bab 1 · Peluang",title:"Sebuah Lowongan",time:"Siang · Warung kopi",speaker:"Narasi",active:"arga",other:"bos",
- text:"Arga menemukan lowongan koordinator operasional. Gajinya lebih baik, tapi butuh pengalaman memimpin. [next] Pak Dimas, mantan atasannya, bersedia jadi referensi.",choices:[
-  {label:"Minta masukan Pak Dimas.",desc:"Membangun jaringan profesional.",next:"interview",effects:{mood:3,flags:{mentor:true}}},
-  {label:"Belajar spreadsheet tiap malam.",desc:"Keterampilan meningkat, energi terpakai.",next:"interview",effects:{energy:-10,money:-25000,flags:{skill:true}}},
-  {label:"Langsung kirim lamaran.",desc:"Cepat mencoba, persiapan terbatas.",next:"interview",effects:{energy:-2}}
- ]},
- course:{image:"course",chapter:"Bab 1 · Belajar",title:"Investasi untuk Diri Sendiri",time:"Dua minggu kemudian",speaker:"Narasi",active:"arga",other:"maya",
- text:"Kursus terasa berat sepulang kerja. Tapi Arga mulai paham soal stok dan cara memimpin tim. [next] Instrukturnya menyarankan ia melamar jadi koordinator.",choices:[
-  {label:"Perbarui CV dan mulai melamar.",desc:"Peluang karier terbuka.",next:"interview",effects:{flags:{skill:true},mood:4}},
-  {label:"Ambil kerja administrasi sampingan.",desc:"Penghasilan tambahan.",next:"week",effects:{money:125000,energy:-8,flags:{sidework:true}}}
- ]},
- interview:{image:"interview",chapter:"Bab 2 · Kesempatan",title:"Pintu yang Terbuka",time:"Senin · Pagi",speaker:"Pak Dimas",active:"bos",other:"arga",
- text:"Pak Dimas membaca CV Arga. 'Kamu pekerja keras. Tapi posisi ini butuh orang yang berani memutuskan.' [next] Wawancara besok. Maya jadi pewawancara dadakan, dan Nara bersorak, 'Ayah pasti bisa!'",choices:[
-  {label:"Latihan wawancara bersama Maya.",desc:"Mood naik, hubungan makin kuat.",next:"interviewday",effects:{mood:8,energy:-4,flags:{prepared:true}}},
-  {label:"Istirahat cukup supaya segar.",desc:"Energi pulih.",next:"interviewday",effects:{energy:12,health:3}},
-  {label:"Menghafal jawaban semalaman.",desc:"Persiapan intensif, tetapi melelahkan.",next:"interviewday",effects:{energy:-14,flags:{overprepared:true}}}
- ]},
- interviewday:{image:"interviewday",chapter:"Bab 2 · Kesempatan",title:"Hari Penentuan",time:"Selasa · Siang",speaker:"Narasi",active:"arga",other:"bos",
- text:"Ruang wawancara terasa dingin. Pertanyaannya soal kesalahan dan konflik kerja. [next] Arga tak berpura-pura tahu segalanya. Ia bercerita jujur tentang apa yang ia pelajari.",choices:[
-  {label:"Tunjukkan kemauan belajar dan sikap adil.",desc:"Tunjukkan karakter pemimpin.",next:"offer",effects:{mood:5,flags:{honest:true}}},
-  {label:"Tunjukkan target dan hasil kerja.",desc:"Tunjukkan orientasi kinerja.",next:"offer",effects:{flags:{target:true}}}
- ]},
- offer:{image:"offer",chapter:"Bab 2 · Hasil",title:"Kabar Baik",time:"Jumat · Sore",speaker:"Narasi",active:"arga",other:"maya",
- text:"Ponsel Arga bergetar. Email masuk: ia diterima jadi koordinator! [next] Gaji naik, jadwal lebih teratur, tanggung jawab bertambah. [next] Maya memeluknya. Masa depan terasa sedikit lebih lapang.",choices:[
-  {label:"Rayakan sederhana, susun target tabungan.",desc:"Uang bertambah dan keluarga tetap jadi prioritas.",next:"newjob",effects:{money:1200000,mood:12,job:true,flags:{newjob:true}}},
-  {label:"Beli hadiah untuk diri sendiri.",desc:"Rayakan sekarang, tabungan berkurang.",next:"newjob",effects:{money:850000,mood:15,job:true,flags:{newjob:true}}}
- ]},
- newjob:{image:"newjob",chapter:"Bab 3 · Bertumbuh",title:"Belajar Menjadi Pemimpin",timed:true,time:"Enam bulan kemudian",speaker:"Narasi",active:"arga",other:"bos",
- text:"Kerja baru tidak mudah. Target ketat, tim berpengalaman. [next] Seorang anggota tim membuat kesalahan besar. Arga bisa mempermalukannya di depan semua orang. [next] Tapi ia ingat janjinya.",choices:[
-  {label:"Bicara empat mata, cari solusi.",desc:"Reputasi pemimpin yang adil tumbuh.",next:"familygoal",effects:{mood:7,flags:{fairleader:true}}},
-  {label:"Tegur keras di depan tim.",desc:"Target mungkin tercapai, hubungan bisa retak.",next:"familygoal",effects:{mood:-10,flags:{harsh:true}}}
- ]},
- week:{image:"week",chapter:"Bab 2 · Keseimbangan",title:"Hari-hari yang Bergerak",time:"Beberapa bulan kemudian",speaker:"Narasi",active:"maya",other:"arga",
- text:"Hari-hari berjalan dalam rutinitas: kerja, urus rumah, temani Nara. [next] Ada bulan tabungan naik. Ada bulan ban bocor atau Nara demam. [next] Kata Maya, hidup bukan lomba.",choices:[
-  {label:"Ambil kerja sampingan kecil.",desc:"Penghasilan bertambah, energi sedikit berkurang.",next:"familygoal",effects:{money:250000,energy:-8,flags:{sidework:true}}},
-  {label:"Fokus pada kerja utama dan kesehatan.",desc:"Energi dan mood pulih.",next:"familygoal",effects:{energy:15,mood:7,health:5,bond:4}},
-  {label:"Temani Nara menggambar.",desc:"Waktu bersama Nara.",next:"familygoal",effects:{mood:6,energy:-3,bond:10,flags:{familyTime:true}}}
- ]},
- familygoal:{image:"familygoal",chapter:"Bab 3 · Masa Depan",title:"Mimpi yang Mulai Terlihat",time:"Nara berusia enam tahun",speaker:"Maya",active:"maya",other:"arga",
- text:"Nara menggambar rumah besar bertuliskan 'RUMAH KITA'. [next] Maya menempelnya dekat kalender. 'Kita harus pilih prioritas: rumah, kendaraan, atau sekolah Nara.'",choices:[
-  {label:"Dana sekolah Nara.",desc:"Masa depan anak didahulukan.",next:"school",effects:{money:-200000,mood:6,flags:{schoolFirst:true}}},
-  {label:"Uang muka rumah.",desc:"Mulai mengejar tempat tinggal tetap.",next:"house",effects:{money:-100000,mood:3,flags:{houseFirst:true}}},
-  {label:"Perbaiki kendaraan.",desc:"Kenyamanan dan mobilitas meningkat.",next:"vehicle",effects:{money:-100000,mood:5,flags:{vehicleFirst:true}}}
- ]},
- school:{image:"school",chapter:"Bab 4 · Pendidikan",title:"Gerbang Sekolah",time:"Pagi · Pendaftaran",speaker:"Narasi",active:"arga",other:"bayi",
- text:"Mereka melihat sekolah yang direkomendasikan tetangga. Kelasnya terang, gurunya ramah, tapi biayanya lebih mahal. [next] Nara menggenggam tangan Arga. 'Ayah, aku boleh belajar menggambar di sini?'",choices:[
-  {label:"Daftar di sini, atur ulang pengeluaran.",desc:"Biaya bertambah, tujuan pendidikan tercapai.",next:"finale",effects:{money:-350000,mood:10,bond:6,school:true}},
-  {label:"Pilih sekolah yang lebih terjangkau.",desc:"Tetap memberi pendidikan baik dengan anggaran seimbang.",next:"finale",effects:{money:-150000,mood:7,school:true}}
- ]},
- house:{image:"house",chapter:"Bab 4 · Tempat Pulang",title:"Kunci Rumah Pertama",time:"Akhir pekan · Perumahan",speaker:"Narasi",active:"arga",other:"maya",
- text:"Mereka melihat rumah sederhana di pinggir kota. Kecil, tapi ada ruang belajar untuk Nara. [next] Arga menghitung cicilan. Kata Maya, 'Jangan sampai punya rumah tapi kehilangan ketenangan.'",choices:[
-  {label:"Ambil rumah dengan cicilan terukur.",desc:"Komitmen jangka panjang dimulai.",next:"finale",effects:{money:-500000,mood:9,home:true}},
-  {label:"Tunda dan tambah tabungan.",desc:"Lebih lambat, tetapi lebih aman.",next:"finale",effects:{money:100000,mood:5,flags:{patient:true}}}
- ]},
- vehicle:{image:"vehicle",chapter:"Bab 4 · Perjalanan",title:"Perjalanan yang Lebih Aman",time:"Sabtu · Bengkel kendaraan",speaker:"Maya",active:"maya",other:"arga",
- text:"Kendaraan lama sering mogok saat hujan. [next] Ini soal keselamatan saat mengantar Nara sekolah dan membawa keluarga berobat.",choices:[
-  {label:"Tukar tambah ke kendaraan yang layak.",desc:"Mobilitas keluarga meningkat.",next:"finale",effects:{money:-350000,mood:9,vehicle:true}},
-  {label:"Rawat yang lama, tambah tabungan.",desc:"Keputusan hemat untuk sementara.",next:"finale",effects:{money:-75000,mood:4,flags:{maintained:true}}}
- ]},
- finale:{image:"finale",chapter:"Epilog",title:"Be a Father",time:"Beberapa tahun kemudian",speaker:"Narasi",active:"arga",other:"maya",
- text:"Malam itu Arga duduk bersama Maya. Di meja ada buku tabungan dan gambar rumah buatan Nara. [next] Hidup belum sempurna, tapi Arga tak lagi memikul semuanya sendirian. [next] Ia menatap Nara yang tertidur dan mengingat janjinya. [next] Janji bukan satu kalimat besar. Janji adalah pilihan kecil yang ditepati berulang kali.",
- note:"Lihat ringkasan perjalananmu.",choices:[
-  {label:"Lihat akhir perjalanan keluargamu.",desc:"Tampilkan hasil dari pilihan-pilihanmu.",next:"ending",effects:{}}
- ]},
- ending:{image:"ending",chapter:"Akhir Bab Pertama",title:"Satu Janji, Banyak Langkah",time:"Masa depan",speaker:"Narasi",active:"maya",other:"arga",
- text:"Setiap keluarga punya arti berhasil sendiri. Bagi Arga, itu saat keluarganya merasa aman dan didengar. [next] Terima kasih sudah bermain. Masa depan dibentuk oleh pilihan berikutnya.",
- note:"Mulai lagi dengan pilihan berbeda.",choices:[
-  {label:"Main lagi dari awal.",desc:"Perjalanan baru, keputusan baru.",next:"restart",effects:{}}
- ]}
+const collections={
+ beast:[
+  {name:"Sprout",emoji:"🐣"},
+  {name:"Mossling",emoji:"🐸"},
+  {name:"Leafy",emoji:"🦎"},
+  {name:"Bloomkin",emoji:"🦊"},
+  {name:"Mooncub",emoji:"🐻"},
+  {name:"Mystic Fox",emoji:"🦄"},
+  {name:"Star Deer",emoji:"🦌"},
+  {name:"Sky Dragon",emoji:"🐉"},
+  {name:"Celestial",emoji:"🪽"},
+  {name:"Ancient One",emoji:"👑"},
+  {name:"Eternal",emoji:"🌟"},
+  {name:"Divine",emoji:"🔮"}
+ ],
+ nature:[
+  {name:"Daun",emoji:"🍃"},
+  {name:"Rumput",emoji:"🌱"},
+  {name:"Jamur",emoji:"🍄"},
+  {name:"Bunga",emoji:"🌼"},
+  {name:"Pakis",emoji:"🌿"},
+  {name:"Semanggi",emoji:"☘️"},
+  {name:"Buah Ajaib",emoji:"🍎"},
+  {name:"Kristal",emoji:"💎"},
+  {name:"Pohon Kecil",emoji:"🌳"},
+  {name:"Bunga Cahaya",emoji:"🌸"},
+  {name:"Pohon Kuno",emoji:"🌲"},
+  {name:"Jantung Alam",emoji:"🌺"}
+ ]
 };
 
-Object.assign(scenes,{
- ev_sick:{image:"",chapter:"Kejadian",title:"Tengah Malam",time:"Malam · Rumah",speaker:"Maya",active:"maya",other:"arga",timed:true,
- text:"Nara demam tinggi dan menangis. Maya menatap Arga dengan cemas.",choices:[
-  {label:"Bawa Nara ke dokter sekarang.",desc:"",next:"__after",effects:{money:-150000,bond:8,energy:-6}},
-  {label:"Kompres dan pantau sampai pagi.",desc:"",next:"__after",effects:{money:-20000,bond:5,energy:-12}}]},
- ev_car:{image:"",chapter:"Kejadian",title:"Motor Mogok",time:"Sore · Hujan",speaker:"Narasi",active:"arga",other:"maya",
- text:"Motor mogok di tengah hujan. Nara menggigil di boncengan.",choices:[
-  {label:"Panggil bengkel sekarang.",desc:"",next:"__after",effects:{money:-120000,mood:-3}},
-  {label:"Dorong ke bengkel murah di ujung jalan.",desc:"",next:"__after",effects:{money:-40000,energy:-12,bond:3}}]},
- ev_wedding:{image:"",chapter:"Kejadian",title:"Undangan",time:"Akhir pekan",speaker:"Narasi",active:"maya",other:"arga",
- text:"Tetangga mengundang ke pesta pernikahan. Amplopnya tidak murah.",choices:[
-  {label:"Datang bersama keluarga.",desc:"",next:"__after",effects:{money:-50000,mood:8,bond:5}},
-  {label:"Titip salam dan tetap hemat.",desc:"",next:"__after",effects:{mood:-2}}]}
-});
-const EVS=["ev_sick","ev_car","ev_wedding"];
-function maybeEvent(c){
- if(c.__ev||["finale","ending"].includes(state.scene)||state.day<3||Math.random()>.35)return;
- state.evSeen=state.evSeen||[];
- const left=EVS.filter(e=>!state.evSeen.includes(e));if(!left.length)return;
- const e=left[Math.floor(Math.random()*left.length)];
- state.evSeen.push(e);state.after=state.scene;state.scene=e;
+const BOX_NAMES={beast:"Beast Box",nature:"Nature Box"};
+const TYPES=["beast","nature"];
+
+const MAX_ENERGY=1000;
+const REGEN_TIME=30000;
+const COLS=6;
+const ROWS=7;
+const SIZE=COLS*ROWS;   // papan 6 x 7 = 42 kotak
+const HINT_DELAY=10000; // diam sekian ms -> pasangan yang bisa digabung menyala
+// peluang level benda yang keluar dari box (sisanya otomatis level 3)
+const LEVEL1_CHANCE=0.70;
+const LEVEL2_CHANCE=0.25;
+// quest
+const QUEST_COUNT=3;
+const QUEST_MIN_LEVEL=3;
+const QUEST_MAX_LEVEL=8;
+const QUEST_MAX_REWARD=12;   // hadiah energi maksimal
+const QUEST_LABEL={beast:"Beast",nature:"Nature"};
+const MAX_SUMMONS=70;   // kuota summon PER BOX
+const COOLDOWN=60000;   // cooldown PER BOX (ms)
+const SAVE_KEY="mythic_merge_save";
+const AUDIO_KEY="mythic_merge_audio_settings";
+const $=id=>document.getElementById(id);
+
+let dragData=null;
+let dragGhost=null;
+let animatedSlot=-1;
+let noticeTimer=null;
+
+function randInt(min,max){
+ return Math.floor(Math.random()*(max-min+1))+min;
 }
-// Pilihan yang bergema: kalimat tambahan setelah halaman pertama, tergantung keputusan lama
-const ECHO={
- familygoal:[[x=>x.flags.late,"Gambar itu hanya berisi Ibu dan Nara. 'Ayah kan sibuk kerja,' katanya pelan."],[x=>x.flags.familyTime||x.bond>=70,"Di gambar itu, Nara menggandeng tangan Ayah dan Ibu."]],
- school:[[x=>x.flags.harsh,"Arga teringat tegurannya yang keras di kantor. Ia tak mau Nara tumbuh dengan rasa takut."],[x=>x.flags.fairleader,"Arga ingat caranya memimpin tim: mendengar dulu. Ia ingin Nara tumbuh seperti itu."]],
- house:[[x=>x.flags.saving,"Tabungan rutin sejak dulu mulai terasa hasilnya."]],
- finale:[[x=>x.flags.late,"Ada malam-malam yang terlewat, dan Arga tahu itu."],[x=>x.bond>=70,"Nara sering tertawa bersamanya. Bagi Arga, itu sudah cukup."]]
-};
-// Suara: dibuat dari kode (tanpa file audio)
-let actx=null,master=null,sndOn=true,tmr=null,lastShare="";
-try{sndOn=localStorage.getItem("bfSnd")!=="0"}catch(e){}
-function sndLabel(){document.getElementById("sndBtn").textContent="Suara: "+(sndOn?"Nyala":"Mati")}
-function initAudio(){
- if(actx||!sndOn)return;
- try{
-  actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=0;master.connect(actx.destination);
-  [220,277.2,329.6].forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain(),l=actx.createOscillator(),lg=actx.createGain();
-   o.type="sine";o.frequency.value=f;g.gain.value=.05;l.frequency.value=.07+i*.03;lg.gain.value=.03;
-   l.connect(lg);lg.connect(g.gain);o.connect(g);g.connect(master);o.start();l.start()});
-  master.gain.linearRampToValueAtTime(.6,actx.currentTime+3);
- }catch(e){actx=null}
+
+// quest baru: jenis & level acak (tidak kembar dengan quest lain), hadiah energi acak 1-12
+function newQuest(existing){
+ let type,level,tries=0;
+ do{
+  type=TYPES[Math.floor(Math.random()*TYPES.length)];
+  level=randInt(QUEST_MIN_LEVEL,QUEST_MAX_LEVEL);
+  tries++;
+ }while(tries<60&&existing.some(q=>q&&q.type===type&&q.level===level));
+
+ // level tinggi tidak mungkin dapat hadiah terlalu kecil
+ const minReward=Math.max(1,level-3);
+ return {type,level,reward:randInt(minReward,QUEST_MAX_REWARD)};
 }
-function tick(){
- if(!actx||!sndOn)return;
- const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
- o.type="triangle";o.frequency.value=520+Math.random()*80;g.gain.setValueAtTime(.015,t);g.gain.exponentialRampToValueAtTime(.0001,t+.04);
- o.connect(g);g.connect(actx.destination);o.start();o.stop(t+.05);
+
+function freshQuests(){
+ const list=[];
+ for(let i=0;i<QUEST_COUNT;i++)list.push(newQuest(list));
+ return list;
 }
-document.addEventListener("pointerdown",()=>{initAudio();if(actx&&actx.state==="suspended")actx.resume()});
-// Ending
-const ENDS={present:["Ayah yang Selalu Hadir","Nara hafal langkahmu di depan pintu."],career:["Pengejar Karier","Karier naik, tapi ada waktu yang terlewat."],balanced:["Keluarga Seimbang","Mimpi terwujud tanpa kehilangan kehangatan."],long:["Perjalanan Masih Panjang","Belum sempurna, tapi kamu terus melangkah."]};
-const LETTERS={
- present:"Ayah, kemarin aku gambar kita bertiga lagi. Aku suka kalau Ayah pulang dan kita main. Terima kasih sudah selalu ada. — Nara",
- career:"Ayah, aku bangga Ayah kerja keras. Tapi kadang aku kangen. Besok pulang cepat ya? — Nara",
- balanced:"Ayah, rumah kita sekarang hangat. Ayah capek, tapi tetap mau main denganku. Aku sayang Ayah. — Nara",
- long:"Ayah, rumah kita belum besar, tapi aku merasa aman. Ayah nggak harus sempurna. Ayah cukup ada. — Nara"
-};
-function endingType(){
- const w=["job","home","vehicle","school"].filter(k=>state[k]).length;
- if(state.bond>=75)return"present";if(state.job&&state.bond<45)return"career";if(w>=3)return"balanced";return"long";
-}
-function unlockedEnds(){try{return JSON.parse(localStorage.getItem("bfEnd")||"[]")}catch(e){return[]}}
-function renderGallery(){
- const u=unlockedEnds();
- document.getElementById("galList").innerHTML=Object.entries(ENDS).map(([k,v])=>u.includes(k)?`<p>🏅 <b>${v[0]}</b><br>${v[1]}</p>`:`<p>🔒 ???</p>`).join("")+`<p>${u.length} dari ${Object.keys(ENDS).length} ending terbuka.</p>`;
-}
-function clamp(v){return Math.max(0,Math.min(100,v))}
-function money(v){return "Rp "+Math.max(0,v).toLocaleString("id-ID")}
-function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1900)}
-function apply(e={}){
- for(const k of ["money","energy","hunger","mood","health","bond"]) if(e[k]!==undefined) state[k]+=e[k];
- ["energy","hunger","mood","health","bond"].forEach(k=>state[k]=clamp(state[k]));
- if(e.job)state.job=true;if(e.home)state.home=true;if(e.vehicle)state.vehicle=true;if(e.school)state.school=true;
- if(e.flags)Object.assign(state.flags,e.flags);
-}
-function renderStats(){
- const items=[["Energi","energy","⚡"],["Kenyang","hunger","🍲"],["Mood","mood","☀️"],["Kesehatan","health","♥"],["Kedekatan Nara","bond","🧒"]];
- document.getElementById("stats").innerHTML=items.map(([n,k,ic])=>`<div class="stat"><div class="stat-top"><span title="${n}"><i class="ic">${ic}</i><em class="nm"> ${n}</em></span><b>${state[k]}%</b></div><div class="track"><div class="fill" style="width:${state[k]}%;background:${state[k]<30?'#d07a7a':state[k]<55?'#d9a74f':'#4fb3a6'}"></div></div></div>`).join("");
- document.getElementById("cash").textContent=money(state.money);
- ["job","home","vehicle","school"].forEach(k=>{const el=document.getElementById("g"+k);el.classList.toggle("done",state[k]);el.querySelector(".dot").textContent=state[k]?"✓":({"job":"1","home":"2","vehicle":"3","school":"4"}[k])});
- document.getElementById("dayline").textContent=`Hari ${state.day} · ${state.job?"Karier berkembang":"Awal perjalanan"}`;
-}
-const imgCache={};
-const EXT_SCENE=[".jpg",".png",".webp",".jpeg"],EXT_CHAR=[".png",".webp",".jpg",".jpeg"];
-function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-// Nama file boleh tanpa ekstensi: game akan mencoba .jpg, .png, .webp, .jpeg otomatis.
-function resolveImg(name,exts){
- if(!name)return Promise.resolve(null);
- const key=name+"|"+exts[0];
- if(key in imgCache)return Promise.resolve(imgCache[key]);
- const list=/\.[a-z0-9]{3,4}$/i.test(name)?[name]:exts.map(e=>name+e);
- return new Promise(res=>{
-  let i=0;
-  const tryNext=()=>{
-   if(i>=list.length){imgCache[key]=null;res(null);return}
-   const url=list[i++],im=new Image();
-   im.onload=()=>{imgCache[key]=url;res(url)};
-   im.onerror=tryNext;
-   im.src=url;
-  };
-  tryNext();
- });
-}
-async function setAvatar(){
- const el=document.getElementById("avatarMini");
- const u=await resolveImg(people.arga.img,EXT_CHAR);
- el.innerHTML=u?`<img src="${u}" alt="${esc(people.arga.name)}">`:people.arga.emoji;
-}
-function spriteMarkup(id,url,active){
- const p=people[id]||people.arga;
- const face=url?`<img src="${url}" alt="${esc(p.name)}">`:`<span class="emoji">${p.emoji}</span>`;
- return `<div class="sprite ${p.cls} ${active?"active":""}">${face}<div class="sprite-name">${esc(p.name)}</div></div>`;
-}
-let stageToken=0,stageKey="";
-// Gambar adegan memenuhi layar. Jika file belum ada, tampil karakter (gambar karakter atau emoji).
-async function renderStage(s,page){
- const stage=document.getElementById("stage");
- const imgName=Array.isArray(s.image)?s.image[Math.min(page,s.image.length-1)]:s.image;
- const key=state.scene+"|"+(imgName||"")+"|"+playerName;
- if(key===stageKey)return;
- stageKey=key;const tok=++stageToken;
- const url=imgName?await resolveImg(imgName,EXT_SCENE):null;
- if(tok!==stageToken)return;
- if(url){stage.innerHTML=`<img class="scene-img" src="${url}" alt="">`;return}
- const ids=[s.active,s.other];
- const urls=await Promise.all(ids.map(id=>resolveImg((people[id]||{}).img,EXT_CHAR)));
- if(tok!==stageToken)return;
- stage.innerHTML=`<div class="sprites">${spriteMarkup(ids[0],urls[0],true)}${spriteMarkup(ids[1],urls[1],false)}</div>`;
-}
-let typedKey="";
-const typer={timer:null,full:"",note:"",done:true};
-function stopTyping(){clearInterval(typer.timer);typer.done=true}
-function finishTyping(){
- clearInterval(typer.timer);typer.done=true;
- document.getElementById("narration").textContent=typer.full;
- document.getElementById("subnote").textContent=typer.note;
-}
-// Teks muncul huruf demi huruf. Bagian yang belum tampil tetap memakan tempat (tak terlihat) agar kotak tidak melompat.
-function startTyping(text,note){
- stopTyping();
- typer.full=text;typer.note=note;typer.done=false;
- const el=document.getElementById("narration");
- document.getElementById("subnote").textContent="";
- let i=0;
- const paint=()=>{el.innerHTML=esc(text.slice(0,i))+'<span class="rest">'+esc(text.slice(i))+'</span>'};
- paint();
- typer.timer=setInterval(()=>{i++;if(i>=text.length){finishTyping();return}if(i%3===0)tick();paint()},24);
-}
-let pageIdx=0,pageScene=null;
-// Teks scene dipecah jadi beberapa halaman: pakai penanda [next], atau tiap paragraf (baris kosong).
-function pagesOf(s){
- const parts=s.text.includes("[next]")?s.text.split("[next]"):s.text.split(/\n\s*\n/);
- const pages=parts.map(x=>x.trim()).filter(Boolean);
- const out=pages.length?pages:[s.text];
- const e=(ECHO[state.scene]||[]).filter(r=>r[0](state)).map(r=>r[1]);
- return e.length?out.slice(0,1).concat(e,out.slice(1)):out;
-}
-function renderBadge(){
- const m=clamp(state.mood),col=m<30?"#d07a7a":m<55?"#d9a74f":"#5cc2b4";
- const ring=document.getElementById("badgeRing");
- ring.style.setProperty("--p",m);ring.style.setProperty("--c",col);
- document.getElementById("badgePct").textContent=m+"%";
- document.getElementById("badgeName").textContent=playerName;
- document.getElementById("badgeDate").textContent="Hari "+state.day;
- document.getElementById("heartNum").textContent=["job","home","vehicle","school"].filter(k=>state[k]).length;
-}
-function renderPills(show){
- const el=document.getElementById("pills");
- if(!show){el.innerHTML="";return}
- const items=[["⚡","energy"],["🍲","hunger"],["☀️","mood"],["♥","health"]];
- el.innerHTML=items.map(([ic,k])=>`<div class="pill ${state[k]<30?"low":""}"><i>${ic}</i><b>${state[k]}</b></div>`).join("")+`<div class="pill"><i>💰</i><b>${money(state.money)}</b></div>`;
-}
-function showCaption(s){
- const c=document.getElementById("caption");
- c.innerHTML=`<small>${esc(s.chapter)}</small><strong>${esc(s.title)}</strong>`;
- c.classList.remove("show");void c.offsetWidth;c.classList.add("show");
-}
-function render(){
- clearTimeout(tmr);
- renderStats();
- const s=scenes[state.scene];if(!s)return;
- if(pageScene!==state.scene){pageScene=state.scene;pageIdx=0;showCaption(s)}
- const pages=pagesOf(s),n=pages.length;
- const hasChoices=!!(s.choices&&s.choices.length);
- // Setelah halaman teks terakhir, layar pilihan tampil terpisah (tanpa kotak narasi)
- const maxIdx=hasChoices?n:n-1;
- if(pageIdx>maxIdx)pageIdx=maxIdx;
- const optionsMode=hasChoices&&pageIdx>=n;
- const lastPage=pageIdx===n-1;
- // Label di atas teks: status waktu (narasi) atau nama pembicara + waktu
- const who=s.speaker==="Arga"?playerName:s.speaker;
- document.getElementById("speaker").textContent=(s.speaker==="Narasi"||!s.speaker)?s.time:(who+" · "+s.time);
- if(optionsMode){stopTyping()}
- else{
-  const txt=pages[pageIdx].replaceAll("Arga",playerName);
-  const key=state.scene+"|"+pageIdx+"|"+txt;
-  if(key!==typedKey){typedKey=key;startTyping(txt,lastPage?(s.note||""):"")}
+
+function cleanQuests(raw){
+ if(!Array.isArray(raw)||raw.length!==QUEST_COUNT)return freshQuests();
+ const out=[];
+ for(const q of raw){
+  if(!q||!TYPES.includes(q.type)||!Number.isFinite(Number(q.level))||!Number.isFinite(Number(q.reward))){
+   return freshQuests();
+  }
+  out.push({
+   type:q.type,
+   level:Math.max(1,Math.min(12,Number(q.level))),
+   reward:Math.max(1,Math.min(QUEST_MAX_REWARD,Number(q.reward)))
+  });
  }
- document.getElementById("vn").classList.toggle("is-options",optionsMode);
- renderStage(s,pageIdx);
- renderBadge();
- renderPills(optionsMode);
- const box=document.getElementById("choices");box.innerHTML="";
- if(!optionsMode)return;
- const options=[...s.choices];
- const supplements=[
-  {label:"Ajak keluarga berdiskusi dulu.",desc:"Hubungan dan kepercayaan menjadi prioritas.",effects:{mood:4},trait:"family"},
-  {label:"Pilih langkah paling aman.",desc:"Utamakan kestabilan dan kesehatan.",effects:{health:3,energy:2},trait:"caution"},
-  {label:"Berani mencoba peluang baru.",desc:"Bergerak maju meski ada tantangan.",effects:{energy:-3,mood:2},trait:"ambition"}
- ];
- let si=0;
- while(options.length<4){
-  const extra=supplements[si++];
-  options.push({label:extra.label,desc:extra.desc,next:s.choices[0].next,effects:{...extra.effects,traits:{[extra.trait]:1}}});
- }
- const bub='<span class="bub"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.1" fill="#111"/><circle cx="12" cy="12" r="2.1" fill="#111"/><circle cx="18" cy="12" r="2.1" fill="#111"/></svg></span>';
- options.slice(0,4).forEach(c=>{
-  const b=document.createElement("button");b.className="opt";
-  b.innerHTML=`${bub}<strong>${c.label}</strong>`;
-  b.addEventListener("click",()=>choose(c));box.appendChild(b);
- });
- if(s.timed){
-  const tb=document.createElement("div");tb.innerHTML='<div class="tmsg">Pilih cepat!</div><div class="tbar"></div>';box.prepend(tb);
-  tmr=setTimeout(()=>{toast("Arga terdiam...");choose({label:"Diam",desc:"",next:s.choices[0].next,effects:{mood:-6,bond:-5}})},5000);
- }
+ return out;
 }
-// Maju: halaman berikutnya, atau scene berikutnya jika tidak ada pilihan
-function advance(){
- // Ketuk saat teks masih berjalan: tampilkan semuanya langsung
- if(!typer.done){finishTyping();return}
- const s=scenes[state.scene];if(!s)return;
- const n=pagesOf(s).length,hasChoices=!!(s.choices&&s.choices.length);
- if(hasChoices){if(pageIdx<n){pageIdx++;render()}return}
- if(pageIdx<n-1){pageIdx++;render();return}
- if(s.next&&scenes[s.next]){state.scene=s.next;render()}
-}
-// SKIP: lompat ke pilihan percakapan berikutnya
-function skipToChoice(){
- for(let g=0;g<40;g++){
-  const s=scenes[state.scene];if(!s)break;
-  if(s.choices&&s.choices.length){pageScene=state.scene;pageIdx=pagesOf(s).length;break}
-  if(!s.next||!scenes[s.next])break;
-  state.scene=s.next;
- }
- render();
-}
-document.getElementById("nextBtn").addEventListener("click",e=>{e.stopPropagation();advance()});
-document.getElementById("vn").addEventListener("click",e=>{if(e.target.closest("button"))return;advance()});
-document.getElementById("skipBtn").addEventListener("click",skipToChoice);
-document.getElementById("badgeBtn").addEventListener("click",()=>document.getElementById("sheet").classList.add("show"));
-document.getElementById("sheetClose").addEventListener("click",()=>document.getElementById("sheet").classList.remove("show"));
-document.getElementById("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")e.currentTarget.classList.remove("show")});
-function choose(c){
- clearTimeout(tmr);
- if(c.next==="__after")c={...c,next:state.after,__ev:true};
- if(c.next==="restart"){reset();return}
- apply(c.effects||{});
- if(!state.traits)state.traits={family:0,ambition:0,discipline:0,empathy:0,caution:0};
- const words=(c.label+" "+(c.desc||"")).toLowerCase();
- if(words.match(/keluarga|maya|nara|bersama|hadir|dengarkan/))state.traits.family++;
- if(words.match(/peluang|inisiatif|pekerjaan|karier|berani|target/))state.traits.ambition++;
- if(words.match(/tabungan|anggaran|rencana|disiplin|terukur|belajar/))state.traits.discipline++;
- if(words.match(/bicara|diskusi|adil|peduli|masukan|solusi/))state.traits.empathy++;
- if(words.match(/aman|tunda|hati-hati|jangka panjang|kesehatan/))state.traits.caution++;
- if(c.effects&&c.effects.traits)Object.entries(c.effects.traits).forEach(([k,v])=>state.traits[k]=(state.traits[k]||0)+v);
- if(c.next==="ending"){state.scene="ending";render();showEnding();return}
- state.scene=c.next;state.day++;maybeEvent(c);
- // A light daily simulation: time passes, basic needs drift.
- if(state.day>3){state.hunger=clamp(state.hunger-2);state.energy=clamp(state.energy-1)}
- render();
- if(state.energy<18||state.hunger<18)toast("Perhatikan kebutuhan diri. Keluarga membutuhkanmu tetap sehat.");
-}
-function showEnding(){
- const wins=[];
- if(state.job)wins.push("pekerjaan yang lebih baik");
- if(state.home)wins.push("rumah sendiri");
- if(state.vehicle)wins.push("kendaraan keluarga yang lebih layak");
- if(state.school)wins.push("pendidikan Nara yang terencana");
- const achieved=wins.length?wins.join(", "):"fondasi keluarga yang lebih kuat";
- const traits=state.traits||{family:0,ambition:0,discipline:0,empathy:0,caution:0};
- const ranked=Object.entries(traits).sort((a,b)=>b[1]-a[1]);
- const personality={
-  family:"Kamu mengutamakan keluarga. Bagimu, sukses tak berarti jika orang tercinta merasa ditinggalkan.",
-  ambition:"Kamu berani mengambil peluang. Tantanganmu: menjaga ambisi tetap seimbang dengan waktu dan kesehatan.",
-  discipline:"Kamu terencana dan disiplin. Masa depan, bagimu, dibangun dari kebiasaan kecil.",
-  empathy:"Kamu peduli pada orang lain dan memilih bicara, memahami, serta memimpin dengan manusiawi.",
-  caution:"Kamu berhati-hati dan tak mudah tergoda hasil instan. Kamu memilih langkah aman dan berkelanjutan."
+
+function freshBoxes(){
+ return {
+  beast:{used:0,cd:0},
+  nature:{used:0,cd:0}
  };
- const lead=ranked[0]&&ranked[0][1]>0?personality[ranked[0][0]]:"Kamu masih mencari keseimbangan, dan itu wajar. Menjadi orang tua yang baik berarti terus belajar.";
- const t=endingType();
- try{const u=unlockedEnds();if(!u.includes(t)){u.push(t);localStorage.setItem("bfEnd",JSON.stringify(u))}}catch(e){}
- lastShare=`Aku jadi "${ENDS[t][0]}" di Be a Father. Tabungan akhir ${money(state.money)}. Coba mainkan: ${location.href}`;
- document.getElementById("endingTitle").textContent=ENDS[t][0];
- document.getElementById("endingText").textContent=`${ENDS[t][1]}\n\nKeluargamu membangun ${achieved}. Sisa tabungan: ${money(state.money)}.\n\n✉️ Surat dari Nara:\n"${LETTERS[t]}"\n\n${lead}`;
- document.getElementById("overlay").classList.add("show");
 }
-document.getElementById("shareBtn").onclick=async()=>{try{await navigator.clipboard.writeText(lastShare);toast("Hasil disalin. Tempel untuk dibagikan.")}catch(e){prompt("Salin teks ini:",lastShare)}};
-document.getElementById("galBtn").onclick=()=>{renderGallery();document.getElementById("gallery").classList.add("show")};
-document.getElementById("galClose").onclick=()=>document.getElementById("gallery").classList.remove("show");
-document.getElementById("sndBtn").onclick=()=>{sndOn=!sndOn;try{localStorage.setItem("bfSnd",sndOn?"1":"0")}catch(e){}if(sndOn){initAudio();if(actx){actx.resume();master.gain.value=.6}}else if(master)master.gain.value=0;sndLabel()};
-sndLabel();
-document.getElementById("continueBtn").onclick=()=>document.getElementById("overlay").classList.remove("show");
-document.getElementById("nameBtn").onclick=()=>{const entered=prompt("Siapa nama karakter utama? (Maksimal 24 karakter)",playerName);if(entered!==null){const clean=entered.trim().slice(0,24);if(clean){playerName=clean;document.getElementById("playerNameLabel").textContent=playerName;people.arga.name=playerName;render();setAvatar();try{localStorage.setItem("rumahUntukKitaName",playerName)}catch(e){}toast("Nama pemain diperbarui.")}}};
-document.getElementById("saveBtn").onclick=()=>{try{localStorage.setItem("rumahUntukKitaSave",JSON.stringify(state));localStorage.setItem("rumahUntukKitaName",playerName);toast("Progress tersimpan di perangkat ini.")}catch(e){toast("Penyimpanan tidak tersedia di browser ini.")}};
-document.getElementById("resetBtn").onclick=()=>{if(confirm("Mulai ulang cerita dari awal? Progress saat ini akan diganti."))reset()};
-function reset(){pageScene=null;state={...initial,flags:{},traits:{family:0,ambition:0,discipline:0,empathy:0,caution:0}};document.getElementById("overlay").classList.remove("show");render();toast("Cerita dimulai kembali.")}
-// Restore local save automatically when available.
-try{const savedName=localStorage.getItem("rumahUntukKitaName");if(savedName){playerName=savedName;people.arga.name=playerName}const saved=localStorage.getItem("rumahUntukKitaSave");if(saved){const parsed=JSON.parse(saved);if(parsed&&scenes[parsed.scene])state={...initial,...parsed,flags:parsed.flags||{},traits:parsed.traits||{family:0,ambition:0,discipline:0,empathy:0,caution:0}}}}catch(e){}
-document.getElementById("playerNameLabel").textContent=playerName;
-render();setAvatar();
+
+function freshState(){
+ return {
+  energy:MAX_ENERGY,
+  lastEnergyAt:Date.now(),
+  cells:Array(SIZE).fill(null),
+  summons:0,
+  merges:0,
+  boxes:freshBoxes(),
+  quests:freshQuests()
+ };
+}
+
+function cleanBox(b){
+ b=b||{};
+ return {
+  used:Math.max(0,Math.min(MAX_SUMMONS,Number(b.used)||0)),
+  cd:Number(b.cd)||0
+ };
+}
+
+function loadGame(){
+ try{
+  const d=JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(!d||!Array.isArray(d.cells))return freshState();
+
+  let rawCells=d.cells;
+  if(rawCells.length===25){
+   // save lama (papan 5x5) -> pindahkan ke papan baru tanpa mengubah posisi baris/kolom
+   const moved=Array(SIZE).fill(null);
+   rawCells.forEach((it,i)=>{moved[Math.floor(i/5)*COLS+(i%5)]=it;});
+   rawCells=moved;
+  }else if(rawCells.length!==SIZE){
+   return freshState();
+  }
+
+  let boxes;
+  if(d.boxes){
+   boxes={beast:cleanBox(d.boxes.beast),nature:cleanBox(d.boxes.nature)};
+  }else{
+   // save lama (kuota bersama) -> dipindah ke Beast Box
+   boxes=freshBoxes();
+   boxes.beast=cleanBox({used:d.quotaUsed,cd:d.cooldownUntil});
+  }
+
+  return {
+   energy:Math.max(0,Math.min(MAX_ENERGY,Number(d.energy)||0)),
+   lastEnergyAt:Number(d.lastEnergyAt)||Date.now(),
+   cells:rawCells.map(item=>{
+    if(!item||!Number.isFinite(Number(item.level)))return null;
+    return {
+     type:item.type==="nature"?"nature":"beast",
+     level:Math.max(1,Math.min(12,Number(item.level)))
+    };
+   }),
+   summons:Number(d.summons)||0,
+   merges:Number(d.merges)||0,
+   boxes,
+   quests:cleanQuests(d.quests)
+  };
+ }catch{return freshState();}
+}
+
+let game=loadGame();
+
+function saveGame(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(game));
+ }catch(e){}
+}
+
+/* ---------- Kuota & cooldown per box ---------- */
+function refreshQuota(){
+ TYPES.forEach(type=>{
+  const b=game.boxes[type];
+  if(b.cd&&Date.now()>=b.cd){
+   b.used=0;
+   b.cd=0;
+   saveGame();
+   showNotice("✨ Kuota "+BOX_NAMES[type]+" telah pulih!");
+  }
+ });
+}
+
+/* Tirai gelap menutupi gambar box, lalu pelan-pelan hilang dari atas ke bawah
+   selama COOLDOWN. Dijalankan lewat transisi CSS supaya halus. */
+function syncVeil(veil,cdEnd){
+ if(!veil||veil.dataset.cd===String(cdEnd))return;
+ veil.dataset.cd=String(cdEnd);
+
+ const remain=Math.max(0,cdEnd-Date.now());
+ const pct=Math.min(100,remain/COOLDOWN*100);
+
+ veil.style.transition="none";
+ veil.style.height=pct+"%";
+ void veil.offsetHeight;
+ veil.style.transition="height "+remain+"ms linear";
+ veil.style.height="0%";
+}
+
+function clearVeil(veil){
+ if(!veil||!veil.dataset.cd)return;
+ delete veil.dataset.cd;
+ veil.style.transition="none";
+ veil.style.height="0%";
+}
+
+function updateBoxUI(){
+ refreshQuota();
+
+ TYPES.forEach(type=>{
+  const b=game.boxes[type];
+  const card=$(type+"Box");
+  const text=$(type+"Quota");
+
+  const veil=card.querySelector(".cooldown-veil");
+
+  if(b.cd){
+   const sec=Math.max(0,Math.ceil((b.cd-Date.now())/1000));
+   text.textContent="Cooldown · "+sec+"s";   // tersembunyi (CSS)
+   card.classList.add("cooling");
+   syncVeil(veil,b.cd);
+  }else{
+   text.textContent=(MAX_SUMMONS-b.used)+" / "+MAX_SUMMONS;   // tersembunyi (CSS)
+   card.classList.remove("cooling");
+   clearVeil(veil);
+  }
+ });
+}
+
+/* ---------- Energi ---------- */
+function regenerate(){
+ const now=Date.now();
+
+ if(game.energy>=MAX_ENERGY){
+  game.energy=MAX_ENERGY;
+  game.lastEnergyAt=now;
+ }else{
+  const elapsed=Math.max(0,now-game.lastEnergyAt);
+  const gained=Math.floor(elapsed/REGEN_TIME);
+
+  if(gained>0){
+   game.energy=Math.min(MAX_ENERGY,game.energy+gained);
+   game.lastEnergyAt+=gained*REGEN_TIME;
+  }
+
+  if(game.energy>=MAX_ENERGY)game.lastEnergyAt=now;
+ }
+
+ saveGame();
+}
+
+function updateEnergy(){
+ regenerate();
+
+ $("energyText").textContent=game.energy;
+ $("energyBar").style.width=(game.energy/MAX_ENERGY*100)+"%";
+
+ if(game.energy>=MAX_ENERGY){
+  $("regenText").textContent="Penuh";
+ }else{
+  const s=Math.ceil((REGEN_TIME-(Date.now()-game.lastEnergyAt))/1000);
+  $("regenText").textContent="⚡ "+Math.max(0,s)+"s";
+ }
+
+ updateBoxUI();
+}
+
+/* ---------- Hint merge ---------- */
+let lastActionAt=Date.now();
+let hintPair=null;
+
+function noteActivity(){
+ lastActionAt=Date.now();
+
+ if(hintPair){
+  hintPair=null;
+  document.querySelectorAll(".cell.hint").forEach(el=>{
+   el.classList.remove("hint");
+   el.style.removeProperty("--hx");
+   el.style.removeProperty("--hy");
+  });
+ }
+}
+
+// cari dua benda sejenis dengan level sama (level terendah dulu)
+function findMergePair(){
+ const groups={};
+
+ game.cells.forEach((it,i)=>{
+  if(!it||it.level>=12)return;
+  const key=it.type+":"+it.level;
+  (groups[key]=groups[key]||[]).push(i);
+ });
+
+ let best=null;
+ Object.keys(groups).forEach(key=>{
+  const list=groups[key];
+  if(list.length<2)return;
+  const level=Number(key.split(":")[1]);
+  if(!best||level<best.level)best={level,a:list[0],b:list[1]};
+ });
+
+ return best?[best.a,best.b]:null;
+}
+
+function checkHint(){
+ if(hintPair||dragData)return;
+ if(Date.now()-lastActionAt<HINT_DELAY)return;
+
+ const pair=findMergePair();
+ if(pair){
+  hintPair=pair;
+  render();
+ }
+}
+
+function randomSummonLevel(){
+ const r=Math.random();
+ if(r<LEVEL1_CHANCE)return 1;
+ if(r<LEVEL1_CHANCE+LEVEL2_CHANCE)return 2;
+ return 3;
+}
+
+function getItem(type,level){
+ return collections[type][Math.min(level-1,collections[type].length-1)];
+}
+
+function render(){
+ updateEnergy();
+
+ const boardEl=$("board");
+ boardEl.innerHTML="";
+
+ game.cells.forEach((item,index)=>{
+  const cell=document.createElement("div");
+  cell.className="cell"+(!item?" empty":"")+(animatedSlot===index?" summoning":"");
+  cell.dataset.index=index;
+
+  if(hintPair&&hintPair.includes(index)){
+   const other=hintPair[0]===index?hintPair[1]:hintPair[0];
+   const dx=(other%COLS)-(index%COLS);
+   const dy=Math.floor(other/COLS)-Math.floor(index/COLS);
+   const len=Math.hypot(dx,dy)||1;
+
+   cell.classList.add("hint");
+   cell.style.setProperty("--hx",(dx/len*6).toFixed(1)+"px");
+   cell.style.setProperty("--hy",(dy/len*6).toFixed(1)+"px");
+  }
+
+  if(item){
+   const info=getItem(item.type,item.level);
+   cell.innerHTML=`<span class="creature">${info.emoji}</span>`;
+   cell.setAttribute("aria-label",info.name+" level "+item.level);
+  }
+
+  boardEl.appendChild(cell);
+ });
+
+ renderQuests();
+
+ $("summonCount").textContent=game.summons;
+ $("mergeCount").textContent=game.merges;
+ $("boardCount").textContent=game.cells.filter(Boolean).length+"/"+SIZE;
+}
+
+/* ---------- Quest ---------- */
+let questPop=-1;
+
+function renderQuests(){
+ const el=$("quests");
+ el.innerHTML="";
+
+ game.quests.forEach((q,i)=>{
+  const info=getItem(q.type,q.level);
+  const ready=game.cells.some(c=>c&&c.type===q.type&&c.level===q.level);
+
+  const card=document.createElement("div");
+  card.className="quest"+(ready?" ready":"")+(questPop===i?" pop":"");
+  card.dataset.q=i;
+  card.innerHTML=
+   `<span class="quest-emoji">${info.emoji}</span>
+    <span class="quest-info">${QUEST_LABEL[q.type]} · Lv.${q.level}</span>
+    <span class="quest-reward">⚡ +${q.reward}</span>`;
+
+  el.appendChild(card);
+ });
+}
+
+// from = indeks kotak di papan (kalau objek diseret ke quest); kosong = cari otomatis
+function deliverQuest(i,from){
+ const q=game.quests[i];
+ if(!q)return;
+
+ const label=QUEST_LABEL[q.type]+" Lv."+q.level;
+ let idx=-1;
+
+ if(typeof from==="number"){
+  const c=game.cells[from];
+  if(c&&c.type===q.type&&c.level===q.level)idx=from;
+  else{
+   showNotice("Quest ini meminta "+label);
+   return;
+  }
+ }else{
+  idx=game.cells.findIndex(c=>c&&c.type===q.type&&c.level===q.level);
+ }
+
+ if(idx<0){
+  showNotice("Butuh "+label+" di papan");
+  return;
+ }
+
+ const cardEl=$("quests").children[i];
+ const rect=cardEl?cardEl.getBoundingClientRect():null;
+ const reward=q.reward;
+
+ regenerate();
+ game.cells[idx]=null;
+ game.energy=Math.min(MAX_ENERGY,game.energy+reward);
+ if(game.energy>=MAX_ENERGY)game.lastEnergyAt=Date.now();
+ game.quests[i]=newQuest(game.quests);
+
+ noteActivity();
+ questPop=i;
+ saveGame();
+ render();
+
+ if(rect)createParticles(rect.left+rect.width/2,rect.top+rect.height/2,18);
+ mergeSound();
+ showNotice("🎁 Quest selesai! +"+reward+" energi");
+
+ setTimeout(()=>{
+  questPop=-1;
+  renderQuests();
+ },650);
+}
+
+$("quests").addEventListener("click",e=>{
+ const card=e.target.closest(".quest");
+ if(card)deliverQuest(Number(card.dataset.q));
+});
+
+function showNotice(message){
+ const el=$("notice");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>el.classList.remove("show"),1900);
+}
+
+/* ---------- Summon (klik box langsung) ---------- */
+function summon(type){
+ regenerate();
+ refreshQuota();
+
+ const box=game.boxes[type];
+ const name=BOX_NAMES[type];
+
+ if(box.cd){
+  showNotice(name+" sedang cooldown!");
+  updateBoxUI();
+  return;
+ }
+
+ if(game.energy<1){
+  showNotice("Energi belum cukup!");
+  return;
+ }
+
+ const slot=game.cells.findIndex(x=>!x);
+
+ if(slot<0){
+  showNotice("Taman penuh!");
+  return;
+ }
+
+ if(box.used>=MAX_SUMMONS){
+  showNotice("Kuota "+name+" habis!");
+  return;
+ }
+
+ game.energy--;
+ game.cells[slot]={type,level:randomSummonLevel()};
+ game.summons++;
+ noteActivity();
+ box.used++;
+
+ if(box.used>=MAX_SUMMONS){
+  box.cd=Date.now()+COOLDOWN;   // cooldown hanya untuk box ini
+ }
+
+ animatedSlot=slot;
+ saveGame();
+ render();
+
+ const card=$(type+"Box");
+ card.classList.remove("shaking");
+ void card.offsetWidth;
+ card.classList.add("shaking");
+
+ const rect=$("board").children[slot].getBoundingClientRect();
+
+ createParticles(
+  rect.left+rect.width/2,
+  rect.top+rect.height/2,
+  18
+ );
+
+ summonSound();
+
+ setTimeout(()=>{
+  animatedSlot=-1;
+  render();
+ },750);
+}
+
+$("beastBox").addEventListener("click",()=>summon("beast"));
+$("natureBox").addEventListener("click",()=>summon("nature"));
+
+/* ---------- Drag and drop ---------- */
+const board=$("board");
+
+function makeGhost(item,from){
+ const info=getItem(item.type,item.level);
+ const g=document.createElement("div");
+ const src=board.children[from];
+ const w=src?src.getBoundingClientRect().width:56;
+ g.style.fontSize=Math.round(w*.8)+"px";
+ g.className="drag-ghost";
+ g.textContent=info.emoji;   // nanti bisa diganti <img> gambar karakter
+ return g;
+}
+
+board.addEventListener("pointerdown",event=>{
+ const cell=event.target.closest(".cell");
+
+ if(!cell||dragData)return;
+
+ const from=Number(cell.dataset.index);
+ noteActivity();
+ if(!game.cells[from])return;
+
+ dragData={
+  from,
+  pointerId:event.pointerId,
+  startX:event.clientX,
+  startY:event.clientY,
+  dragging:false
+ };
+});
+
+document.addEventListener("pointermove",event=>{
+ if(!dragData||event.pointerId!==dragData.pointerId)return;
+
+ if(!dragData.dragging){
+  const distance=Math.hypot(
+   event.clientX-dragData.startX,
+   event.clientY-dragData.startY
+  );
+  if(distance<=5)return;
+
+  const item=game.cells[dragData.from];
+  if(!item){cleanupDrag();return;}
+
+  dragData.dragging=true;
+  dragGhost=makeGhost(item,dragData.from);
+  document.body.appendChild(dragGhost);
+
+  const src=board.children[dragData.from];
+  if(src)src.classList.add("dragging");
+ }
+
+ dragGhost.style.left=event.clientX+"px";
+ dragGhost.style.top=event.clientY+"px";
+
+ document.querySelectorAll(".drag-over").forEach(el=>{
+  el.classList.remove("drag-over");
+ });
+
+ const target=document.elementFromPoint(event.clientX,event.clientY);
+ const targetCell=target?.closest(".cell");
+
+ if(targetCell&&Number(targetCell.dataset.index)!==dragData.from){
+  targetCell.classList.add("drag-over");
+ }
+
+ const targetQuest=target?.closest(".quest");
+ if(targetQuest)targetQuest.classList.add("drag-over");
+},{passive:true});
+
+document.addEventListener("pointerup",event=>{
+ if(!dragData||event.pointerId!==dragData.pointerId)return;
+
+ const from=dragData.from;
+ const wasDragging=dragData.dragging;
+
+ const target=document.elementFromPoint(event.clientX,event.clientY);
+ const targetCell=target?.closest(".cell");
+ const to=targetCell?Number(targetCell.dataset.index):-1;
+ const targetQuest=target?.closest(".quest");
+
+ cleanupDrag();
+
+ if(wasDragging&&targetQuest){
+  deliverQuest(Number(targetQuest.dataset.q),from);
+  return;
+ }
+
+ if(wasDragging&&to>=0&&to!==from){
+  moveOrMerge(from,to);
+ }
+});
+
+function cleanupDrag(){
+ lastActionAt=Date.now();
+ if(dragGhost){
+  dragGhost.remove();
+  dragGhost=null;
+ }
+
+ document.querySelectorAll(".cell,.quest").forEach(el=>{
+  el.classList.remove("dragging","drag-over");
+ });
+
+ dragData=null;
+}
+
+document.addEventListener("pointercancel",cleanupDrag);
+
+/* ---------- Merge ---------- */
+function moveOrMerge(from,to){
+ noteActivity();
+ const a=game.cells[from];
+ const b=game.cells[to];
+
+ if(!a)return;
+
+ if(!b){
+  game.cells[to]=a;
+  game.cells[from]=null;
+  saveGame();
+  render();
+  return;
+ }
+
+ if(a.type!==b.type){
+  showNotice("Jenis berbeda! Beast dan Nature tidak bisa digabung.");
+  return;
+ }
+
+ if(a.level!==b.level){
+  showNotice("Level berbeda! Gabungkan benda dengan level yang sama.");
+  return;
+ }
+
+ if(a.level>=12){
+  showNotice("Level maksimum!");
+  return;
+ }
+
+ const rect=board.children[to].getBoundingClientRect();
+ const nextLevel=a.level+1;
+
+ game.cells[to]={type:a.type,level:nextLevel};
+ game.cells[from]=null;
+ game.merges++;
+
+ saveGame();
+ render();
+
+ board.children[to].classList.add("merging");
+
+ createMergeFlash(
+  rect.left+rect.width/2,
+  rect.top+rect.height/2
+ );
+
+ createParticles(
+  rect.left+rect.width/2,
+  rect.top+rect.height/2,
+  16
+ );
+
+ mergeSound();
+
+ showNotice("✨ "+getItem(a.type,nextLevel).name+" ditemukan!");
+}
+
+/* ---------- Efek ---------- */
+function createParticles(x,y,count=10){
+ for(let i=0;i<count;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=x+"px";
+  p.style.top=y+"px";
+  p.style.setProperty("--x",(Math.random()-.5)*130+"px");
+  p.style.setProperty("--y",(Math.random()-.5)*130+"px");
+
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),750);
+ }
+}
+
+function createMergeFlash(x,y){
+ const f=document.createElement("div");
+ f.className="merge-flash";
+ f.style.width="35px";
+ f.style.height="35px";
+ f.style.left=(x-17)+"px";
+ f.style.top=(y-17)+"px";
+
+ document.body.appendChild(f);
+ setTimeout(()=>f.remove(),500);
+}
+
+/* =====================================================
+   AUDIO
+   Musik memakai penjadwal "look-ahead" (jadwal nada
+   dibuat lebih dulu memakai jam audio), ditambah drone
+   yang terus menyala agar tidak pernah hening, dan
+   dipulihkan otomatis kalau browser menghentikan audio.
+   ===================================================== */
+const defaultAudio={
+ music:true,
+ sfx:true,
+ musicVolume:40,
+ sfxVolume:65
+};
+
+function loadAudioSettings(){
+ try{
+  return {
+   ...defaultAudio,
+   ...JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}")
+  };
+ }catch{
+  return {...defaultAudio};
+ }
+}
+
+let audioSettings=loadAudioSettings();
+
+function saveAudioSettings(){
+ try{
+  localStorage.setItem(AUDIO_KEY,JSON.stringify(audioSettings));
+ }catch(e){}
+}
+
+$("musicToggle").checked=!!audioSettings.music;
+$("sfxToggle").checked=!!audioSettings.sfx;
+$("musicVolume").value=audioSettings.musicVolume;
+$("sfxVolume").value=audioSettings.sfxVolume;
+
+let audioContext=null;
+let musicBus=null;
+let sfxBus=null;
+let droneGain=null;
+let droneA=null;
+let droneB=null;
+let schedTimer=null;
+let nextNoteTime=0;
+let noteIndex=0;
+
+const STEP=0.6;      // jarak antar nada (detik)
+const AHEAD=0.9;     // jadwalkan nada sejauh ini ke depan (detik)
+
+const chords=[
+ {a:130.81,b:196.00,notes:[261.63,329.63,392.00,523.25,392.00,329.63,392.00,329.63]},
+ {a:110.00,b:164.81,notes:[220.00,261.63,329.63,440.00,329.63,261.63,329.63,261.63]},
+ {a:87.31, b:130.81,notes:[174.61,220.00,261.63,349.23,261.63,220.00,261.63,220.00]},
+ {a:98.00, b:146.83,notes:[196.00,246.94,293.66,392.00,293.66,246.94,293.66,246.94]}
+];
+
+function initAudio(){
+ if(audioContext)return;
+
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return;
+
+ audioContext=new Ctx();
+
+ musicBus=audioContext.createGain();
+ sfxBus=audioContext.createGain();
+
+ musicBus.connect(audioContext.destination);
+ sfxBus.connect(audioContext.destination);
+
+ // gema lembut
+ const send=audioContext.createGain();
+ const delay=audioContext.createDelay(1);
+ const fb=audioContext.createGain();
+ const lp=audioContext.createBiquadFilter();
+
+ send.gain.value=.35;
+ delay.delayTime.value=.37;
+ fb.gain.value=.38;
+ lp.type="lowpass";
+ lp.frequency.value=2200;
+
+ musicBus.connect(send);
+ send.connect(delay);
+ delay.connect(lp);
+ lp.connect(fb);
+ fb.connect(delay);
+ lp.connect(audioContext.destination);
+
+ // drone penopang: selalu ada selama musik menyala
+ droneGain=audioContext.createGain();
+ droneGain.gain.value=0;
+ droneGain.connect(musicBus);
+
+ droneA=audioContext.createOscillator();
+ droneB=audioContext.createOscillator();
+ droneA.type="sine";
+ droneB.type="sine";
+ droneA.frequency.value=chords[0].a;
+ droneB.frequency.value=chords[0].b;
+ droneA.connect(droneGain);
+ droneB.connect(droneGain);
+ droneA.start();
+ droneB.start();
+
+ audioContext.onstatechange=()=>{
+  // kalau browser menghentikan audio, coba nyalakan lagi
+  if(audioContext.state!=="running"&&!document.hidden){
+   audioContext.resume().catch(()=>{});
+  }
+ };
+
+ updateAudioVolumes();
+}
+
+function updateAudioVolumes(){
+ if(!audioContext)return;
+
+ const t=audioContext.currentTime;
+
+ musicBus.gain.setTargetAtTime(
+  audioSettings.music?audioSettings.musicVolume/100:0,
+  t,.08
+ );
+
+ sfxBus.gain.setTargetAtTime(
+  audioSettings.sfx?audioSettings.sfxVolume/100:0,
+  t,.04
+ );
+}
+
+function tone(freq,duration,volume=.15,type="sine"){
+ if(!audioContext||!sfxBus)return;
+
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+ const now=audioContext.currentTime;
+
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,now);
+
+ gain.gain.setValueAtTime(volume,now);
+ gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+
+ osc.connect(gain);
+ gain.connect(sfxBus);
+
+ osc.start(now);
+ osc.stop(now+duration);
+}
+
+function summonSound(){
+ initAudio();
+ if(!audioContext||!audioSettings.sfx)return;
+
+ tone(520,.2,.22);
+ setTimeout(()=>tone(780,.25,.18),90);
+ setTimeout(()=>tone(1050,.35,.13),180);
+}
+
+function mergeSound(){
+ initAudio();
+ if(!audioContext||!audioSettings.sfx)return;
+
+ tone(400,.22,.22);
+ setTimeout(()=>tone(620,.25,.2),80);
+ setTimeout(()=>tone(880,.35,.2),160);
+ setTimeout(()=>tone(1200,.45,.13),250);
+}
+
+function playPluck(freq,t){
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+
+ osc.type="triangle";
+ osc.frequency.setValueAtTime(freq,t);
+
+ gain.gain.setValueAtTime(.0001,t);
+ gain.gain.linearRampToValueAtTime(.45,t+.03);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+2.4);
+
+ osc.connect(gain);
+ gain.connect(musicBus);
+
+ osc.start(t);
+ osc.stop(t+2.5);
+}
+
+function scheduler(){
+ if(!audioContext||!audioSettings.music||audioContext.state!=="running")return;
+
+ // setelah jeda (tab disembunyikan / audio dihentikan), mulai lagi dari sekarang
+ if(nextNoteTime<audioContext.currentTime){
+  nextNoteTime=audioContext.currentTime+.05;
+ }
+
+ while(nextNoteTime<audioContext.currentTime+AHEAD){
+  const chord=chords[Math.floor(noteIndex/8)%chords.length];
+
+  if(noteIndex%8===0){
+   droneA.frequency.setTargetAtTime(chord.a,nextNoteTime,.6);
+   droneB.frequency.setTargetAtTime(chord.b,nextNoteTime,.6);
+  }
+
+  playPluck(chord.notes[noteIndex%8],nextNoteTime);
+
+  noteIndex++;
+  nextNoteTime+=STEP;
+ }
+}
+
+function startMusic(){
+ initAudio();
+ if(!audioContext||!audioSettings.music)return;
+
+ const go=()=>{
+  droneGain.gain.setTargetAtTime(.12,audioContext.currentTime,.5);
+  if(!schedTimer){
+   nextNoteTime=audioContext.currentTime+.1;
+   schedTimer=setInterval(scheduler,200);
+  }
+  scheduler();
+ };
+
+ if(audioContext.state==="running"){
+  go();
+ }else{
+  audioContext.resume().then(go).catch(()=>{});
+ }
+}
+
+function stopMusic(){
+ if(schedTimer){
+  clearInterval(schedTimer);
+  schedTimer=null;
+ }
+ if(audioContext&&droneGain){
+  droneGain.gain.setTargetAtTime(0,audioContext.currentTime,.2);
+ }
+}
+
+function updateAudio(){
+ initAudio();
+ if(!audioContext)return;
+
+ updateAudioVolumes();
+
+ if(audioSettings.music)startMusic();
+ else stopMusic();
+
+ saveAudioSettings();
+}
+
+$("settingsBtn").addEventListener("click",()=>{
+ $("settingsPanel").classList.toggle("open");
+});
+
+$("musicToggle").addEventListener("change",e=>{
+ audioSettings.music=e.target.checked;
+ updateAudio();
+});
+
+$("sfxToggle").addEventListener("change",e=>{
+ audioSettings.sfx=e.target.checked;
+ updateAudio();
+});
+
+$("musicVolume").addEventListener("input",e=>{
+ audioSettings.musicVolume=Number(e.target.value);
+ updateAudioVolumes();
+ saveAudioSettings();
+});
+
+$("sfxVolume").addEventListener("input",e=>{
+ audioSettings.sfxVolume=Number(e.target.value);
+ updateAudioVolumes();
+ saveAudioSettings();
+});
+
+// Browser (terutama iPhone) baru mengizinkan audio setelah sentuhan.
+// Pasang di setiap sentuhan supaya audio otomatis hidup lagi kalau terhenti.
+function unlockAudio(){
+ initAudio();
+ if(!audioContext)return;
+
+ if(audioContext.state!=="running"){
+  audioContext.resume().catch(()=>{});
+ }
+
+ if(audioSettings.music)startMusic();
+}
+
+["pointerup","touchend","click","keydown"].forEach(ev=>{
+ document.addEventListener(ev,unlockAudio,{passive:true});
+});
+
+// Hentikan saat tab/aplikasi disembunyikan, lanjut saat kembali
+document.addEventListener("visibilitychange",()=>{
+ if(!audioContext)return;
+
+ if(document.hidden){
+  audioContext.suspend().catch(()=>{});
+ }else{
+  audioContext.resume().then(()=>{
+   if(audioSettings.music)startMusic();
+  }).catch(()=>{});
+ }
+});
+
+/* ---------- Jalankan game ---------- */
+render();
+
+setInterval(()=>{
+ const oldEnergy=game.energy;
+
+ regenerate();
+ refreshQuota();
+
+ if(oldEnergy!==game.energy&&!dragData){
+  render();
+ }else{
+  updateEnergy();
+ }
+
+ checkHint();
+},1000);
+
+// setelah tab kembali aktif, selaraskan ulang tirai cooldown
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)return;
+ document.querySelectorAll(".cooldown-veil").forEach(v=>delete v.dataset.cd);
+ updateBoxUI();
+});
+
 </script>
 </body>
 </html>
