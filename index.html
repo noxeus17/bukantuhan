@@ -41,17 +41,13 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .quest.drag-bad{border-color:#d98a7a;background:#3b2a27}
 .quest.pop{animation:questPop .5s cubic-bezier(.2,1.5,.4,1)}
 .req{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 3px;border-radius:9px;border:1px solid transparent;pointer-events:none}
-.req-emoji{font-size:22px;line-height:1.05;filter:drop-shadow(0 2px 2px #0006)}
-.req-lv{font-size:8px;font-weight:800;line-height:1;padding:2px 4px;border-radius:8px;color:#1f2f22}
-.req.beast .req-lv{background:#e9c58a}
-.req.nature .req-lv{background:#b4dc98}
-.req.dark .req-lv{background:#c9a8e8}
+.req-emoji{font-size:24px;line-height:1.05;filter:drop-shadow(0 2px 2px #0006)}
 .req.has{border-color:#f3e08a;box-shadow:0 0 8px #f3e08a66}
 .req.done .req-emoji{opacity:.28;filter:grayscale(1)}
-.req.done .req-lv{opacity:.45}
 .req.done::after{content:"✓";position:absolute;left:0;right:0;top:2px;text-align:center;font-size:17px;line-height:24px;font-weight:900;color:#c3efa2}
 .quest-reward{font-size:10px;font-weight:800;color:var(--gold);white-space:nowrap;pointer-events:none}
 @keyframes questPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
+@media(max-width:420px){.req-emoji{font-size:21px}.rw-icon{font-size:25px}.quest{gap:2px}}
 @media(max-width:360px){.req-emoji{font-size:19px}.quest{gap:2px}}
 
 /* Objek yang diseret: hanya objeknya saja, tanpa kotak */
@@ -112,7 +108,19 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 .screen{width:100%;max-width:560px;margin:auto}
 .coin-chip{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:800;color:#f6dc8a;background:#00000030;border:1px solid #f6dc8a44;border-radius:20px;padding:3px 10px}
 .coin-chip.big{font-size:15px;padding:6px 14px}
-.quest-reward.coin{color:#f6dc8a}
+.quest-reward{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1}
+.rw-num{font-size:13px;font-weight:900;color:var(--gold)}
+.rw-icon{font-size:28px;line-height:1;filter:drop-shadow(0 2px 3px #0008)}
+.quest-reward.coin .rw-num{color:#9fe3ff}
+.coin-chip{color:#9fe3ff;border-color:#9fe3ff44}
+.coin-chip.big{color:#9fe3ff}
+
+/* animasi penerimaan hadiah */
+.bump{animation:counterBump .8s cubic-bezier(.2,1.6,.4,1)}
+@keyframes counterBump{0%{transform:scale(1)}30%{transform:scale(1.5);filter:brightness(1.8) drop-shadow(0 0 10px #fff8)}100%{transform:scale(1);filter:none}}
+.float-gain{position:fixed;z-index:100002;pointer-events:none;font-size:20px;font-weight:900;color:var(--gold);text-shadow:0 2px 6px #000a;transform:translate(-50%,-50%);animation:floatGain 1.2s ease-out forwards}
+.float-gain.coin{color:#9fe3ff}
+@keyframes floatGain{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-90%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-260%) scale(1)}}
 
 .home-inner{min-height:calc(100vh - 24px);display:flex;flex-direction:column;justify-content:space-between;padding:4px 2px 18px}
 .home-top{display:flex;justify-content:space-between;align-items:center}
@@ -163,7 +171,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 <section class="screen" id="homeScreen">
  <div class="home-inner">
   <div class="home-top">
-   <span class="coin-chip big">🪙 <b id="homeCoin">0</b></span>
+   <span class="coin-chip big">💎 <b id="homeCoin">0</b></span>
    <button class="settings-button" id="homeSettingsBtn" aria-label="Pengaturan">⚙️</button>
   </div>
 
@@ -185,10 +193,10 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
  <div class="shop-inner">
   <div class="shop-top">
    <button class="back-btn" id="shopBack">← Beranda</button>
-   <span class="coin-chip big">🪙 <b id="shopCoin">0</b></span>
+   <span class="coin-chip big">💎 <b id="shopCoin">0</b></span>
   </div>
   <div class="shop-title">🛍️ Toko Tema</div>
-  <p class="shop-sub">Tema hanya mengubah warna papan saat bermain. Kumpulkan koin emas dari hadiah quest.</p>
+  <p class="shop-sub">Tema hanya mengubah warna papan saat bermain. Kumpulkan diamond dari hadiah quest.</p>
   <div class="theme-list" id="shopList"></div>
  </div>
 </section>
@@ -200,8 +208,8 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
  <div class="energy-top">
   <span class="regen-top"><span class="regen-icons">🍀⚡</span><span id="regenText">Penuh</span></span>
   <div style="display:flex;align-items:center;gap:10px">
-   <span class="coin-chip">🪙 <b id="coinText">0</b></span>
-   <span class="energy-number"><span id="energyText">500</span> / 500</span>
+   <span class="coin-chip" id="coinChip">💎 <b id="coinText">0</b></span>
+   <span class="energy-number" id="energyNumber"><span id="energyText">500</span> / 500</span>
    <button class="settings-button" id="settingsBtn">⚙️</button>
   </div>
  </div>
@@ -309,7 +317,7 @@ const collections={
   {name:"Pakis",emoji:"🌿"},
   {name:"Semanggi",emoji:"☘️"},
   {name:"Buah Ajaib",emoji:"🍎"},
-  {name:"Kristal",emoji:"💎"},
+  {name:"Kristal",emoji:"🔮"},
   {name:"Pohon Kecil",emoji:"🌳"},
   {name:"Bunga Cahaya",emoji:"🌸"},
   {name:"Pohon Kuno",emoji:"🌲"},
@@ -320,7 +328,7 @@ const collections={
 const BOX_NAMES={beast:"Beast Box",nature:"Nature Box",dark:"Dark Box"};
 const TYPES=["beast","nature","dark"];
 
-// Tema warna papan (dibeli dengan koin emas). Hanya mengubah warna saat bermain.
+// Tema warna papan (dibeli dengan diamond). Hanya mengubah warna saat bermain.
 const THEMES=[
  {id:"hutan",name:"🌿 Hutan Zamrud",price:0,v:{glow:"#365b3b",a:"#182f22",b:"#0b1812",pa:"#263f2e",pb:"#172a20",ca:"#1b3022",cb:"#14251b",ce:"#102219",over:"#405e3d",line:"#a9d88e35",acc:"#a9d88e"}},
  {id:"laut",name:"🌊 Laut Tenang",price:60,v:{glow:"#2f5b6e",a:"#14303b",b:"#08161d",pa:"#1f4251",pb:"#132b36",ca:"#17323f",cb:"#0f2530",ce:"#0b1c25",over:"#2f6075",line:"#8fd0e635",acc:"#8fd0e6"}},
@@ -349,7 +357,7 @@ const QUEST_COUNT=3;
 const QUEST_MIN_LEVEL=3;
 const QUEST_MAX_LEVEL=8;
 const QUEST_MAX_REWARD=12;   // hadiah energi maksimal
-const QUEST_COIN_CHANCE=0.5; // peluang hadiah quest berupa koin emas (sisanya energi)
+const QUEST_COIN_CHANCE=0.5; // peluang hadiah quest berupa diamond (sisanya energi)
 const QUEST_RESPAWN_MIN=3000; // quest baru muncul setelah jeda acak (ms)
 const QUEST_RESPAWN_MAX=8000;
 const QUEST_LABEL={beast:"Beast",nature:"Nature",dark:"Dark"};
@@ -753,12 +761,11 @@ function renderQuests(){
     // menyala kalau objek yang diminta sudah ada di papan (tinggal diseret)
     const has=!r.done&&game.cells.some(c=>c&&c.type===r.type&&c.level===r.level);
     return `<span class="req ${r.type}${r.done?" done":""}${has?" has":""}">`+
-           `<span class="req-emoji">${info.emoji}</span>`+
-           `<span class="req-lv">Lv.${r.level}</span></span>`;
+           `<span class="req-emoji">${info.emoji}</span></span>`;
    }).join("");
 
    const isCoin=q.reward.kind==="coin";
-   card.innerHTML=reqs+`<span class="quest-reward${isCoin?" coin":""}">+${q.reward.amount}${isCoin?"🪙":"⚡"}</span>`;
+   card.innerHTML=reqs+`<span class="quest-reward${isCoin?" coin":""}"><span class="rw-num">+${q.reward.amount}</span><span class="rw-icon">${isCoin?"💎":"⚡"}</span></span>`;
   }
 
   el.appendChild(card);
@@ -816,9 +823,11 @@ function deliverQuest(qi,from){
  if(q.reqs.every(r=>r.done)){
   const reward=q.reward;
 
+  rewardFx(reward);
+
   if(reward.kind==="coin"){
    game.coins+=reward.amount;
-   showNotice("🎁 Quest selesai! +"+reward.amount+" koin emas");
+   showNotice("🎁 Quest selesai! +"+reward.amount+" diamond");
   }else{
    regenerate();
    game.energy=Math.min(MAX_ENERGY,game.energy+reward.amount);
@@ -837,6 +846,32 @@ function deliverQuest(qi,from){
  render();
 
  if(rect)createParticles(rect.left+rect.width/2,rect.top+rect.height/2,14);
+}
+
+// Animasi penghitung energi / diamond saat hadiah quest diterima
+function rewardFx(reward){
+ const isCoin=reward.kind==="coin";
+ const el=$(isCoin?"coinChip":"energyNumber");
+ if(!el)return;
+
+ el.classList.remove("bump");
+ void el.offsetWidth;
+ el.classList.add("bump");
+ setTimeout(()=>el.classList.remove("bump"),900);
+
+ const r=el.getBoundingClientRect();
+ const x=r.left+r.width/2;
+ const y=r.top+r.height/2;
+
+ const f=document.createElement("div");
+ f.className="float-gain"+(isCoin?" coin":"");
+ f.textContent="+"+reward.amount+(isCoin?"💎":"⚡");
+ f.style.left=x+"px";
+ f.style.top=y+"px";
+ document.body.appendChild(f);
+ setTimeout(()=>f.remove(),1300);
+
+ createParticles(x,y,12);
 }
 
 function showNotice(message){
@@ -1553,7 +1588,7 @@ function renderShop(){
   }else if(owned){
    btn=`<button class="theme-btn" data-id="${t.id}">Pakai</button>`;
   }else{
-   btn=`<button class="theme-btn buy${game.coins>=t.price?"":" poor"}" data-id="${t.id}">🪙 ${t.price}</button>`;
+   btn=`<button class="theme-btn buy${game.coins>=t.price?"":" poor"}" data-id="${t.id}">💎 ${t.price}</button>`;
   }
 
   const cellBg=`linear-gradient(145deg,${t.v.ca},${t.v.cb})`;
@@ -1578,7 +1613,7 @@ $("shopList").addEventListener("click",e=>{
 
  if(!game.themes.includes(t.id)){
   if(game.coins<t.price){
-   showNotice("Koin emas belum cukup!");
+   showNotice("Diamond belum cukup!");
    return;
   }
   game.coins-=t.price;
