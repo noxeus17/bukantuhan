@@ -10,13 +10,14 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 50% 0%,#365b3b,transparent 55%),linear-gradient(160deg,#182f22,#0b1812 85%);overflow-x:hidden}
 .game{width:100%;max-width:560px;margin:auto}
-.energy-panel{background:linear-gradient(110deg,#294832,#1c3425);border:1px solid #a9d88e40;border-radius:14px;padding:10px 13px;margin-bottom:12px}
-.energy-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:7px}
+.energy-panel{background:linear-gradient(110deg,#294832,#1c3425);border:1px solid #a9d88e40;border-radius:14px;padding:8px 13px 6px;margin-bottom:8px}
+.energy-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px}
+.regen-top{font-size:13px;font-weight:800;color:#d7e5cf;min-width:44px}
 .energy-number{color:var(--gold);font-weight:800;font-size:14px}
 .settings-button{width:34px;height:34px;border:1px solid #b8d49b55;border-radius:50%;background:#344e37;color:white;font-size:17px;cursor:pointer}
 .energy-bar{height:7px;border-radius:20px;background:#0c1b14;overflow:hidden}
 #energyBar{height:100%;width:100%;background:linear-gradient(90deg,#80b77c,#d4e9a0);border-radius:20px}
-.energy-bottom{display:flex;justify-content:space-between;font-size:9px;color:#b2c9aa;margin-top:6px}
+.energy-bottom{display:flex;justify-content:space-between;font-size:9px;color:#b2c9aa;margin-top:3px;line-height:1}
 .settings-panel{display:none;background:#203a2b;border:1px solid #a9d88e44;padding:15px;border-radius:15px;margin-bottom:12px}
 .settings-panel.open{display:block}
 .settings-title{font-weight:800;font-size:13px;color:#e8eacb;margin-bottom:12px}
@@ -31,19 +32,25 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .cell.drag-over{border:2px solid #c3efa2;background:#405e3d;box-shadow:0 0 18px #a4d78b88;transform:scale(.96)}
 .creature{font-size:clamp(26px,9vw,52px);font-size:11.5cqw;line-height:1;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
 
-/* Quest di bawah bar energi */
-.quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.quest{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 4px 8px;border-radius:14px;border:1px solid #a9d88e33;background:linear-gradient(145deg,#263f2e,#172a20);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .15s,border-color .2s,background .2s}
-.quest:active{transform:scale(.97)}
-.quest-emoji{font-size:30px;line-height:1.1;filter:drop-shadow(0 3px 3px #0006);pointer-events:none}
-.quest-info{font-size:10px;font-weight:700;color:#d7e5cf;white-space:nowrap;pointer-events:none}
-.quest-reward{font-size:10px;font-weight:800;color:var(--gold);pointer-events:none}
-.quest.ready{border-color:#f3e08a;animation:questReady 1.2s ease-in-out infinite}
-.quest.ready::after{content:"✓";position:absolute;top:5px;right:6px;width:16px;height:16px;border-radius:50%;background:#f3e08a;color:#1c2f21;font-size:10px;font-weight:900;display:grid;place-items:center;line-height:1}
+/* Quest di bawah bar energi: tiap box punya 2 permintaan (Beast + Nature) */
+.quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.quest{position:relative;min-width:0;min-height:52px;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 3px;border-radius:12px;border:1px solid #a9d88e33;background:linear-gradient(145deg,#263f2e,#172a20);user-select:none;-webkit-user-select:none;transition:transform .15s,border-color .2s,background .2s}
+.quest.waiting{border-style:dashed;background:#16271d;color:#8fa88f;font-size:10px}
 .quest.drag-over{border-color:#c3efa2;background:#405e3d;transform:scale(.96)}
+.quest.drag-bad{border-color:#d98a7a;background:#3b2a27}
 .quest.pop{animation:questPop .5s cubic-bezier(.2,1.5,.4,1)}
-@keyframes questReady{0%,100%{box-shadow:0 0 0 1px #f3e08a66,0 0 8px #f3e08a44}50%{box-shadow:0 0 0 2px #f3e08acc,0 0 20px #f3e08a99}}
+.req{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 3px;border-radius:9px;border:1px solid transparent;pointer-events:none}
+.req-emoji{font-size:22px;line-height:1.05;filter:drop-shadow(0 2px 2px #0006)}
+.req-lv{font-size:8px;font-weight:800;line-height:1;padding:2px 4px;border-radius:8px;color:#1f2f22}
+.req.beast .req-lv{background:#e9c58a}
+.req.nature .req-lv{background:#b4dc98}
+.req.has{border-color:#f3e08a;box-shadow:0 0 8px #f3e08a66}
+.req.done .req-emoji{opacity:.28;filter:grayscale(1)}
+.req.done .req-lv{opacity:.45}
+.req.done::after{content:"✓";position:absolute;left:0;right:0;top:2px;text-align:center;font-size:17px;line-height:24px;font-weight:900;color:#c3efa2}
+.quest-reward{font-size:10px;font-weight:800;color:var(--gold);white-space:nowrap;pointer-events:none}
 @keyframes questPop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}
+@media(max-width:360px){.req-emoji{font-size:19px}.quest{gap:2px}}
 
 /* Objek yang diseret: hanya objeknya saja, tanpa kotak */
 .drag-ghost{position:fixed;z-index:99999;pointer-events:none;font-size:46px;line-height:1;transform:translate(-50%,-50%) scale(1.25);filter:drop-shadow(0 8px 8px #000a);will-change:left,top}
@@ -94,14 +101,14 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 
 <section class="energy-panel">
  <div class="energy-top">
-  <span>🍃 ⚡ Energi</span>
+  <span class="regen-top" id="regenText">Penuh</span>
   <div style="display:flex;align-items:center;gap:10px">
    <span class="energy-number"><span id="energyText">1000</span> / 1000</span>
    <button class="settings-button" id="settingsBtn">⚙️</button>
   </div>
  </div>
  <div class="energy-bar"><div id="energyBar"></div></div>
- <div class="energy-bottom"><span>🌿</span><span id="regenText">Penuh</span></div>
+ <div class="energy-bottom"><span>🌿</span></div>
 </section>
 
 <div class="settings-panel" id="settingsPanel">
@@ -199,6 +206,8 @@ const QUEST_COUNT=3;
 const QUEST_MIN_LEVEL=3;
 const QUEST_MAX_LEVEL=8;
 const QUEST_MAX_REWARD=12;   // hadiah energi maksimal
+const QUEST_RESPAWN_MIN=3000; // quest baru muncul setelah jeda acak (ms)
+const QUEST_RESPAWN_MAX=8000;
 const QUEST_LABEL={beast:"Beast",nature:"Nature"};
 const MAX_SUMMONS=70;   // kuota summon PER BOX
 const COOLDOWN=60000;   // cooldown PER BOX (ms)
@@ -215,18 +224,30 @@ function randInt(min,max){
  return Math.floor(Math.random()*(max-min+1))+min;
 }
 
-// quest baru: jenis & level acak (tidak kembar dengan quest lain), hadiah energi acak 1-12
+// Satu quest = 2 permintaan (1 Beast + 1 Nature) dengan level acak,
+// hadiah energi acak 1-12 (level tinggi tidak mungkin dapat hadiah terlalu kecil)
 function newQuest(existing){
- let type,level,tries=0;
- do{
-  type=TYPES[Math.floor(Math.random()*TYPES.length)];
-  level=randInt(QUEST_MIN_LEVEL,QUEST_MAX_LEVEL);
-  tries++;
- }while(tries<60&&existing.some(q=>q&&q.type===type&&q.level===level));
+ const taken=[];
+ (existing||[]).forEach(q=>{
+  if(q&&q.reqs)q.reqs.forEach(r=>taken.push(r.type+":"+r.level));
+ });
 
- // level tinggi tidak mungkin dapat hadiah terlalu kecil
- const minReward=Math.max(1,level-3);
- return {type,level,reward:randInt(minReward,QUEST_MAX_REWARD)};
+ const pick=type=>{
+  let level,tries=0;
+  do{
+   level=randInt(QUEST_MIN_LEVEL,QUEST_MAX_LEVEL);
+   tries++;
+  }while(tries<30&&taken.includes(type+":"+level));
+  return {type,level,done:false};
+ };
+
+ const reqs=[pick("beast"),pick("nature")];
+ const top=Math.max(reqs[0].level,reqs[1].level);
+ return {reqs,reward:randInt(Math.max(1,top-3),QUEST_MAX_REWARD)};
+}
+
+function newQuestWait(){
+ return {wait:Date.now()+randInt(QUEST_RESPAWN_MIN,QUEST_RESPAWN_MAX)};
 }
 
 function freshQuests(){
@@ -238,15 +259,21 @@ function freshQuests(){
 function cleanQuests(raw){
  if(!Array.isArray(raw)||raw.length!==QUEST_COUNT)return freshQuests();
  const out=[];
+
  for(const q of raw){
-  if(!q||!TYPES.includes(q.type)||!Number.isFinite(Number(q.level))||!Number.isFinite(Number(q.reward))){
-   return freshQuests();
+  if(q&&Number.isFinite(Number(q.wait))){
+   out.push({wait:Number(q.wait)});
+   continue;
   }
-  out.push({
-   type:q.type,
-   level:Math.max(1,Math.min(12,Number(q.level))),
-   reward:Math.max(1,Math.min(QUEST_MAX_REWARD,Number(q.reward)))
-  });
+  if(!q||!Array.isArray(q.reqs)||q.reqs.length!==2||!Number.isFinite(Number(q.reward))){
+   return freshQuests();   // format lama / rusak -> buat ulang
+  }
+  const reqs=[];
+  for(const r of q.reqs){
+   if(!r||!TYPES.includes(r.type)||!Number.isFinite(Number(r.level)))return freshQuests();
+   reqs.push({type:r.type,level:Math.max(1,Math.min(12,Number(r.level))),done:!!r.done});
+  }
+  out.push({reqs,reward:Math.max(1,Math.min(QUEST_MAX_REWARD,Number(q.reward)))});
  }
  return out;
 }
@@ -419,7 +446,7 @@ function updateEnergy(){
   $("regenText").textContent="Penuh";
  }else{
   const s=Math.ceil((REGEN_TIME-(Date.now()-game.lastEnergyAt))/1000);
-  $("regenText").textContent="⚡ "+Math.max(0,s)+"s";
+  $("regenText").textContent=Math.max(0,s)+"s";
  }
 
  updateBoxUI();
@@ -531,74 +558,99 @@ function renderQuests(){
  el.innerHTML="";
 
  game.quests.forEach((q,i)=>{
-  const info=getItem(q.type,q.level);
-  const ready=game.cells.some(c=>c&&c.type===q.type&&c.level===q.level);
-
   const card=document.createElement("div");
-  card.className="quest"+(ready?" ready":"")+(questPop===i?" pop":"");
   card.dataset.q=i;
-  card.innerHTML=
-   `<span class="quest-emoji">${info.emoji}</span>
-    <span class="quest-info">${QUEST_LABEL[q.type]} · Lv.${q.level}</span>
-    <span class="quest-reward">⚡ +${q.reward}</span>`;
+
+  if(!q||!q.reqs){
+   card.className="quest waiting";
+   card.textContent="Quest baru…";
+  }else{
+   card.className="quest"+(questPop===i?" pop":"");
+
+   const reqs=q.reqs.map(r=>{
+    const info=getItem(r.type,r.level);
+    // menyala kalau objek yang diminta sudah ada di papan (tinggal diseret)
+    const has=!r.done&&game.cells.some(c=>c&&c.type===r.type&&c.level===r.level);
+    return `<span class="req ${r.type}${r.done?" done":""}${has?" has":""}">`+
+           `<span class="req-emoji">${info.emoji}</span>`+
+           `<span class="req-lv">Lv.${r.level}</span></span>`;
+   }).join("");
+
+   card.innerHTML=reqs+`<span class="quest-reward">+${q.reward}⚡</span>`;
+  }
 
   el.appendChild(card);
  });
 }
 
-// from = indeks kotak di papan (kalau objek diseret ke quest); kosong = cari otomatis
-function deliverQuest(i,from){
- const q=game.quests[i];
- if(!q)return;
+// quest baru muncul setelah jeda acak
+function refreshQuests(){
+ let changed=false;
 
- const label=QUEST_LABEL[q.type]+" Lv."+q.level;
- let idx=-1;
-
- if(typeof from==="number"){
-  const c=game.cells[from];
-  if(c&&c.type===q.type&&c.level===q.level)idx=from;
-  else{
-   showNotice("Quest ini meminta "+label);
-   return;
+ game.quests.forEach((q,i)=>{
+  if(q&&!q.reqs&&Date.now()>=(Number(q.wait)||0)){
+   game.quests[i]=newQuest(game.quests);
+   questPop=i;
+   changed=true;
+   setTimeout(()=>{
+    if(questPop===i){
+     questPop=-1;
+     renderQuests();
+    }
+   },650);
   }
- }else{
-  idx=game.cells.findIndex(c=>c&&c.type===q.type&&c.level===q.level);
- }
+ });
 
- if(idx<0){
-  showNotice("Butuh "+label+" di papan");
+ if(changed){
+  saveGame();
+  renderQuests();
+ }
+}
+
+// Submit: objek dari papan diseret ke box quest
+function deliverQuest(qi,from){
+ const q=game.quests[qi];
+ const item=game.cells[from];
+ if(!item)return;
+
+ if(!q||!q.reqs){
+  showNotice("Quest baru sedang disiapkan…");
   return;
  }
 
- const cardEl=$("quests").children[i];
+ const ri=q.reqs.findIndex(r=>!r.done&&r.type===item.type&&r.level===item.level);
+ if(ri<0){
+  showNotice("Quest ini tidak meminta objek itu");
+  return;
+ }
+
+ const cardEl=$("quests").children[qi];
  const rect=cardEl?cardEl.getBoundingClientRect():null;
- const reward=q.reward;
 
- regenerate();
- game.cells[idx]=null;
- game.energy=Math.min(MAX_ENERGY,game.energy+reward);
- if(game.energy>=MAX_ENERGY)game.lastEnergyAt=Date.now();
- game.quests[i]=newQuest(game.quests);
-
+ game.cells[from]=null;
+ q.reqs[ri].done=true;
  noteActivity();
- questPop=i;
+
+ if(q.reqs.every(r=>r.done)){
+  const reward=q.reward;
+
+  regenerate();
+  game.energy=Math.min(MAX_ENERGY,game.energy+reward);
+  if(game.energy>=MAX_ENERGY)game.lastEnergyAt=Date.now();
+
+  game.quests[qi]=newQuestWait();
+  showNotice("🎁 Quest selesai! +"+reward+" energi");
+  mergeSound();
+ }else{
+  showNotice("✓ Terkumpul, tinggal 1 lagi");
+  summonSound();
+ }
+
  saveGame();
  render();
 
- if(rect)createParticles(rect.left+rect.width/2,rect.top+rect.height/2,18);
- mergeSound();
- showNotice("🎁 Quest selesai! +"+reward+" energi");
-
- setTimeout(()=>{
-  questPop=-1;
-  renderQuests();
- },650);
+ if(rect)createParticles(rect.left+rect.width/2,rect.top+rect.height/2,14);
 }
-
-$("quests").addEventListener("click",e=>{
- const card=e.target.closest(".quest");
- if(card)deliverQuest(Number(card.dataset.q));
-});
 
 function showNotice(message){
  const el=$("notice");
@@ -733,8 +785,8 @@ document.addEventListener("pointermove",event=>{
  dragGhost.style.left=event.clientX+"px";
  dragGhost.style.top=event.clientY+"px";
 
- document.querySelectorAll(".drag-over").forEach(el=>{
-  el.classList.remove("drag-over");
+ document.querySelectorAll(".drag-over,.drag-bad").forEach(el=>{
+  el.classList.remove("drag-over","drag-bad");
  });
 
  const target=document.elementFromPoint(event.clientX,event.clientY);
@@ -745,7 +797,12 @@ document.addEventListener("pointermove",event=>{
  }
 
  const targetQuest=target?.closest(".quest");
- if(targetQuest)targetQuest.classList.add("drag-over");
+ if(targetQuest){
+  const q=game.quests[Number(targetQuest.dataset.q)];
+  const it=game.cells[dragData.from];
+  const ok=q&&q.reqs&&it&&q.reqs.some(r=>!r.done&&r.type===it.type&&r.level===it.level);
+  targetQuest.classList.add(ok?"drag-over":"drag-bad");
+ }
 },{passive:true});
 
 document.addEventListener("pointerup",event=>{
@@ -779,7 +836,7 @@ function cleanupDrag(){
  }
 
  document.querySelectorAll(".cell,.quest").forEach(el=>{
-  el.classList.remove("dragging","drag-over");
+  el.classList.remove("dragging","drag-over","drag-bad");
  });
 
  dragData=null;
@@ -1185,6 +1242,7 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 /* ---------- Jalankan game ---------- */
+refreshQuests();
 render();
 
 setInterval(()=>{
@@ -1199,6 +1257,7 @@ setInterval(()=>{
   updateEnergy();
  }
 
+ refreshQuests();
  checkHint();
 },1000);
 
