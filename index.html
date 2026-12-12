@@ -1,552 +1,146 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#102319">
-<title>Enchanted Forest - Merge</title>
-
+<title>Mythic Merge</title>
 <style>
-:root {
-  --bg:#102319;
-  --panel:#203a2b;
-  --green:#a9d88e;
-  --gold:#e8d69d;
-  --text:#f1f5e9;
-}
-
-* {
-  box-sizing:border-box;
-  -webkit-tap-highlight-color:transparent;
-}
-
-body {
-  margin:0;
-  min-height:100vh;
-  padding:12px;
-  color:var(--text);
-  font-family:Inter,system-ui,-apple-system,sans-serif;
-  background:
-    radial-gradient(ellipse at 50% 0%,#365b3b,transparent 55%),
-    linear-gradient(160deg,#182f22,#0b1812 85%);
-  overflow-x:hidden;
-}
-
-.game {
-  width:100%;
-  max-width:650px;
-  margin:auto;
-}
-
-/* ENERGY */
-
-.energy-panel {
-  background:linear-gradient(110deg,#294832,#1c3425);
-  border:1px solid #a9d88e40;
-  border-radius:14px;
-  padding:10px 13px;
-  margin-bottom:13px;
-  box-shadow:0 5px 20px #0003;
-}
-
-.energy-top {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  font-size:12px;
-  margin-bottom:7px;
-}
-
-.energy-number {
-  color:var(--gold);
-  font-weight:800;
-  font-size:14px;
-}
-
-.energy-bar {
-  height:7px;
-  border-radius:20px;
-  background:#0c1b14;
-  overflow:hidden;
-}
-
-#energyBar {
-  height:100%;
-  width:100%;
-  background:linear-gradient(90deg,#80b77c,#d4e9a0);
-  border-radius:20px;
-  transition:width .3s;
-}
-
-.energy-bottom {
-  display:flex;
-  justify-content:space-between;
-  font-size:9px;
-  color:#b2c9aa;
-  margin-top:6px;
-}
-
-.settings-button {
-  width:34px;
-  height:34px;
-  border:1px solid #b8d49b55;
-  border-radius:50%;
-  background:#344e37;
-  color:white;
-  font-size:17px;
-  cursor:pointer;
-}
-
-.settings-panel {
-  display:none;
-  background:#203a2b;
-  border:1px solid #a9d88e44;
-  padding:15px;
-  border-radius:15px;
-  margin-bottom:12px;
-}
-
-.settings-panel.open {
-  display:block;
-  animation:fadeIn .2s ease;
-}
-
-.settings-title {
-  font-weight:800;
-  font-size:13px;
-  color:#e8eacb;
-  margin-bottom:12px;
-}
-
-.setting-row {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin:13px 0;
-  font-size:12px;
-  color:#dce8d6;
-}
-
-.setting-row input[type=checkbox] {
-  width:19px;
-  height:19px;
-  accent-color:#9bcf91;
-}
-
-.setting-row input[type=range] {
-  width:110px;
-  accent-color:#9bcf91;
-}
-
-/* BOARD */
-
-.board-section {
-  background:linear-gradient(145deg,#263f2e,#172a20);
-  border:1px solid #a9d88e35;
-  border-radius:18px;
-  padding:9px;
-  box-shadow:0 12px 30px #0004;
-}
-
-.board {
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:6px;
-  touch-action:none;
-  user-select:none;
-  -webkit-user-select:none;
-}
-
-.cell {
-  position:relative;
-  min-width:0;
-  aspect-ratio:1;
-  border:1px solid #ffffff13;
-  border-radius:11px;
-  background:linear-gradient(145deg,#1b3022,#14251b);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  padding:2px;
-  overflow:hidden;
-  touch-action:none;
-  user-select:none;
-  -webkit-user-select:none;
-}
-
-.cell.empty {
-  background:#102219;
-  border:1px solid #ffffff0b;
-}
-
-.cell.dragging {
-  opacity:.18;
-}
-
-.cell.drag-over {
-  border:2px solid #c3efa2;
-  background:#405e3d;
-  box-shadow:0 0 18px #a4d78b88;
-  transform:scale(.96);
-}
-
-.creature {
-  font-size:clamp(23px,7vw,38px);
-  line-height:1.15;
-  pointer-events:none;
-  filter:drop-shadow(0 4px 4px #0006);
-}
-
-.creature-name {
-  font-size:clamp(7px,1.8vw,10px);
-  color:#d7e5cf;
-  font-weight:700;
-  max-width:100%;
-  overflow:hidden;
-  white-space:nowrap;
-  pointer-events:none;
-}
-
-.level {
-  position:absolute;
-  top:3px;
-  left:4px;
-  font-size:8px;
-  font-weight:900;
-  color:#263627;
-  background:#d6dfa7;
-  border-radius:10px;
-  padding:2px 5px;
-  pointer-events:none;
-}
-
-/* FLOATING CHARACTER */
-
-.drag-ghost {
-  position:fixed;
-  z-index:99999;
-  pointer-events:none;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  border-radius:16px;
-  background:linear-gradient(145deg,#52794d,#263e2d);
-  border:2px solid #c4efa2;
-  box-shadow:
-    0 0 25px #9be88caa,
-    0 15px 35px #000b;
-  transform:translate(-50%,-50%) scale(1.18);
-  opacity:1;
-  will-change:left,top;
-}
-
-.drag-ghost .creature {
-  font-size:43px;
-}
-
-.drag-ghost .creature-name {
-  font-size:10px;
-}
-
-.drag-ghost .level {
-  font-size:9px;
-}
-
-.drag-ghost.lift {
-  animation:lift .16s ease-out;
-}
-
-@keyframes lift {
-  from {transform:translate(-50%,-50%) scale(.85)}
-  to {transform:translate(-50%,-50%) scale(1.18)}
-}
-
-/* SUMMON */
-
-.pandora {
-  margin-top:12px;
-  padding:10px;
-  display:flex;
-  align-items:center;
-  gap:12px;
-  border-radius:16px;
-  border:1px solid #bca96c55;
-  background:linear-gradient(110deg,#354b32,#293d2d,#253629);
-  box-shadow:0 8px 22px #0003;
-}
-
-.pandora-art {
-  width:65px;
-  height:65px;
-  flex-shrink:0;
-  display:grid;
-  place-items:center;
-  border-radius:13px;
-  font-size:37px;
-  background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);
-  border:1px solid #e9d99c55;
-  cursor:pointer;
-  user-select:none;
-}
-
-.pandora-info {
-  flex:1;
-  min-width:0;
-}
-
-.pandora-name {
-  font-size:13px;
-  font-weight:800;
-  color:#f0e5bd;
-  margin-bottom:7px;
-}
-
-.summon {
-  border:0;
-  border-radius:9px;
-  padding:9px 13px;
-  background:linear-gradient(135deg,#dce6a8,#a8c78b);
-  color:#263b29;
-  font-size:10px;
-  font-weight:900;
-  cursor:pointer;
-}
-
-.summon:disabled {
-  opacity:.4;
-}
-
-.summon:active {
-  transform:scale(.95);
-}
-
-/* SUMMON ANIMATION */
-
-@keyframes creatureAppear {
-  0% {
-    opacity:0;
-    transform:scale(.1) rotate(-25deg);
-    filter:brightness(3);
-  }
-  65% {
-    opacity:1;
-    transform:scale(1.3) rotate(8deg);
-    filter:brightness(2);
-  }
-  100% {
-    opacity:1;
-    transform:scale(1);
-    filter:brightness(1);
-  }
-}
-
-.cell.summoning .creature {
-  animation:creatureAppear .65s cubic-bezier(.2,1.5,.4,1);
-}
-
-.cell.summoning {
-  border-color:#b8e9a0;
-  box-shadow:0 0 24px #a5e58c99;
-}
-
-@keyframes mergePop {
-  0% {transform:scale(.3);opacity:0}
-  65% {transform:scale(1.35);opacity:1}
-  100% {transform:scale(1);opacity:1}
-}
-
-.cell.merging .creature {
-  animation:mergePop .45s ease-out;
-}
-
-@keyframes boxShake {
-  0%,100% {transform:rotate(0) scale(1)}
-  25% {transform:rotate(-10deg) scale(1.12)}
-  50% {transform:rotate(10deg) scale(1.16)}
-  75% {transform:rotate(-5deg) scale(1.08)}
-}
-
-.pandora-art.shaking {
-  animation:boxShake .4s ease;
-}
-
-/* PARTICLES */
-
-.particle {
-  position:fixed;
-  z-index:10000;
-  pointer-events:none;
-  width:7px;
-  height:7px;
-  border-radius:50%;
-  background:#d7f5a5;
-  box-shadow:0 0 10px #c6f5a0;
-  animation:particleFly .65s ease-out forwards;
-}
-
-@keyframes particleFly {
-  to {
-    opacity:0;
-    transform:translate(var(--x),var(--y)) scale(0);
-  }
-}
-
-/* MERGE FLASH */
-
-.merge-flash {
-  position:fixed;
-  z-index:9998;
-  pointer-events:none;
-  border-radius:50%;
-  background:#d9ffad;
-  box-shadow:0 0 35px 20px #a9ef82aa;
-  animation:flash .45s ease-out forwards;
-}
-
-@keyframes flash {
-  from {opacity:1;transform:scale(.1)}
-  to {opacity:0;transform:scale(2.5)}
-}
-
-.stats {
-  display:flex;
-  justify-content:space-between;
-  padding:12px 4px;
-  color:#a7bca5;
-  font-size:10px;
-}
-
-.stats strong {
-  color:#e3dda9;
-  font-size:12px;
-}
-
-.notice {
-  position:fixed;
-  left:50%;
-  bottom:22px;
-  transform:translateX(-50%) translateY(15px);
-  background:#344c35;
-  color:#edf5d9;
-  border:1px solid #b9d39b55;
-  border-radius:20px;
-  padding:9px 17px;
-  font-size:11px;
-  opacity:0;
-  pointer-events:none;
-  transition:.2s;
-  white-space:nowrap;
-  z-index:100001;
-}
-
-.notice.show {
-  opacity:1;
-  transform:translateX(-50%) translateY(0);
-}
-
-@keyframes fadeIn {
-  from {opacity:0;transform:translateY(-5px)}
-  to {opacity:1;transform:translateY(0)}
-}
-
-@media(min-width:600px) {
-  body {padding:20px}
-  .board {gap:9px}
-  .board-section {padding:13px}
-  .cell {border-radius:14px}
-}
-
-@media(max-width:360px) {
-  body {padding:8px}
-  .board {gap:5px}
-  .board-section {padding:7px}
-  .cell {border-radius:9px}
-  .pandora-art {width:58px;height:58px}
-}
+:root{--bg:#102319;--panel:#203a2b;--green:#a9d88e;--gold:#e8d69d;--text:#f1f5e9}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 50% 0%,#365b3b,transparent 55%),linear-gradient(160deg,#182f22,#0b1812 85%);overflow-x:hidden}
+.game{width:100%;max-width:650px;margin:auto}
+.energy-panel{background:linear-gradient(110deg,#294832,#1c3425);border:1px solid #a9d88e40;border-radius:14px;padding:10px 13px;margin-bottom:12px}
+.energy-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:7px}
+.energy-number{color:var(--gold);font-weight:800;font-size:14px}
+.settings-button{width:34px;height:34px;border:1px solid #b8d49b55;border-radius:50%;background:#344e37;color:white;font-size:17px;cursor:pointer}
+.energy-bar{height:7px;border-radius:20px;background:#0c1b14;overflow:hidden}
+#energyBar{height:100%;width:100%;background:linear-gradient(90deg,#80b77c,#d4e9a0);border-radius:20px}
+.energy-bottom{display:flex;justify-content:space-between;font-size:9px;color:#b2c9aa;margin-top:6px}
+.settings-panel{display:none;background:#203a2b;border:1px solid #a9d88e44;padding:15px;border-radius:15px;margin-bottom:12px}
+.settings-panel.open{display:block}
+.settings-title{font-weight:800;font-size:13px;color:#e8eacb;margin-bottom:12px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:13px 0;font-size:12px;color:#dce8d6}
+.setting-row input[type=checkbox]{width:19px;height:19px;accent-color:#9bcf91}
+.setting-row input[type=range]{width:110px;accent-color:#9bcf91}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.box-card{min-width:0;border:1px solid #a9d88e30;border-radius:14px;padding:9px;background:linear-gradient(145deg,#263f2e,#172a20);color:var(--text);display:flex;align-items:center;gap:9px;text-align:left;cursor:pointer}
+.box-card.active{border:2px solid #c5e7a0;background:linear-gradient(145deg,#405e3d,#243b2c);padding:8px;box-shadow:0 0 16px #a5d78b44}
+.box-thumb{width:49px;height:49px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);overflow:hidden}
+.box-thumb img{width:100%;height:100%;object-fit:cover}
+.box-thumb .fallback{font-size:28px}
+.box-copy{min-width:0}
+.box-name{font-weight:800;font-size:11px;color:#f0e5bd}
+.box-desc{font-size:9px;color:#b9cbb1;margin-top:4px}
+.board-section{background:linear-gradient(145deg,#263f2e,#172a20);border:1px solid #a9d88e35;border-radius:18px;padding:9px;box-shadow:0 12px 30px #0004}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell{position:relative;min-width:0;aspect-ratio:1;border:1px solid #ffffff13;border-radius:11px;background:linear-gradient(145deg,#1b3022,#14251b);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.cell.empty{background:#102219;border:1px solid #ffffff0b}
+.cell.dragging{opacity:.18}
+.cell.drag-over{border:2px solid #c3efa2;background:#405e3d;box-shadow:0 0 18px #a4d78b88;transform:scale(.96)}
+.creature{font-size:clamp(23px,7vw,38px);line-height:1.15;pointer-events:none;filter:drop-shadow(0 4px 4px #0006)}
+.creature-name{font-size:clamp(7px,1.8vw,10px);color:#d7e5cf;font-weight:700;max-width:100%;overflow:hidden;white-space:nowrap;pointer-events:none}
+.level{position:absolute;top:3px;left:4px;font-size:8px;font-weight:900;color:#263627;background:#d6dfa7;border-radius:10px;padding:2px 5px;pointer-events:none}
+.drag-ghost{position:fixed;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;background:linear-gradient(145deg,#52794d,#263e2d);border:2px solid #c4efa2;box-shadow:0 0 25px #9be88caa,0 15px 35px #000b;transform:translate(-50%,-50%) scale(1.18);will-change:left,top}
+.drag-ghost .creature{font-size:43px}
+.drag-ghost .creature-name{font-size:10px}
+.pandora{margin-top:12px;padding:10px;display:flex;align-items:center;gap:12px;border-radius:16px;border:1px solid #bca96c55;background:linear-gradient(110deg,#354b32,#293d2d,#253629)}
+.pandora-art{width:65px;height:65px;flex-shrink:0;display:grid;place-items:center;border-radius:13px;font-size:37px;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);border:1px solid #e9d99c55;cursor:pointer;overflow:hidden}
+.pandora-art img{width:100%;height:100%;object-fit:cover}
+.pandora-info{flex:1;min-width:0}
+.pandora-name{font-size:13px;font-weight:800;color:#f0e5bd;margin-bottom:5px}
+.pandora-meta{font-size:10px;color:#c5d4b9;margin-bottom:7px}
+.summon{border:0;border-radius:9px;padding:9px 13px;background:linear-gradient(135deg,#dce6a8,#a8c78b);color:#263b29;font-size:10px;font-weight:900;cursor:pointer}
+.summon:disabled{opacity:.4}
+.summon:active{transform:scale(.95)}
+.stats{display:flex;justify-content:space-between;padding:12px 4px;color:#a7bca5;font-size:10px}
+.stats strong{color:#e3dda9;font-size:12px}
+.notice{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(15px);background:#344c35;color:#edf5d9;border:1px solid #b9d39b55;border-radius:20px;padding:9px 17px;font-size:11px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap;z-index:100001}
+.notice.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.cell.summoning .creature{animation:creatureAppear .65s cubic-bezier(.2,1.5,.4,1)}
+.cell.summoning{border-color:#b8e9a0;box-shadow:0 0 24px #a5e58c99}
+@keyframes creatureAppear{0%{opacity:0;transform:scale(.1) rotate(-25deg);filter:brightness(3)}65%{opacity:1;transform:scale(1.3) rotate(8deg);filter:brightness(2)}100%{opacity:1;transform:scale(1);filter:brightness(1)}}
+.cell.merging .creature{animation:mergePop .45s ease-out}
+@keyframes mergePop{0%{transform:scale(.3);opacity:0}65%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:1}}
+@keyframes boxShake{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-10deg) scale(1.12)}50%{transform:rotate(10deg) scale(1.16)}75%{transform:rotate(-5deg) scale(1.08)}}
+.pandora-art.shaking{animation:boxShake .4s ease}
+.particle{position:fixed;z-index:10000;pointer-events:none;width:7px;height:7px;border-radius:50%;background:#d7f5a5;box-shadow:0 0 10px #c6f5a0;animation:particleFly .65s ease-out forwards}
+@keyframes particleFly{to{opacity:0;transform:translate(var(--x),var(--y)) scale(0)}}
+.merge-flash{position:fixed;z-index:9998;pointer-events:none;border-radius:50%;background:#d9ffad;box-shadow:0 0 35px 20px #a9ef82aa;animation:flash .45s ease-out forwards}
+@keyframes flash{from{opacity:1;transform:scale(.1)}to{opacity:0;transform:scale(2.5)}}
+@media(min-width:600px){body{padding:20px}.board{gap:9px}.board-section{padding:13px}.cell{border-radius:14px}}
+@media(max-width:360px){body{padding:8px}.board{gap:5px}.board-section{padding:7px}.cell{border-radius:9px}.box-card{padding:7px;gap:6px}.box-thumb{width:42px;height:42px}.pandora-art{width:58px;height:58px}}
 </style>
 </head>
-
 <body>
-
 <main class="game">
 
-  <section class="energy-panel">
-    <div class="energy-top">
-      <span>🍃 ⚡ Energi</span>
-      <div style="display:flex;align-items:center;gap:10px">
-        <span class="energy-number">
-          <span id="energyText">1000</span> / 1000
-        </span>
-        <button class="settings-button" id="settingsBtn">⚙️</button>
-      </div>
-    </div>
-
-    <div class="energy-bar">
-      <div id="energyBar"></div>
-    </div>
-
-    <div class="energy-bottom">
-      <span>🌿</span>
-      <span id="regenText">Penuh</span>
-    </div>
-  </section>
-
-  <div class="settings-panel" id="settingsPanel">
-    <div class="settings-title">⚙️ Pengaturan</div>
-
-    <div class="setting-row">
-      <span>🎵 Musik latar</span>
-      <input type="checkbox" id="musicToggle" checked>
-    </div>
-
-    <div class="setting-row">
-      <span>🔔 Sound effect</span>
-      <input type="checkbox" id="sfxToggle" checked>
-    </div>
-
-    <div class="setting-row">
-      <span>Volume musik</span>
-      <input type="range" id="musicVolume" min="0" max="100" value="25">
-    </div>
-
-    <div class="setting-row">
-      <span>Volume efek suara</span>
-      <input type="range" id="sfxVolume" min="0" max="100" value="65">
-    </div>
+<section class="energy-panel">
+ <div class="energy-top">
+  <span>🍃 ⚡ Energi</span>
+  <div style="display:flex;align-items:center;gap:10px">
+   <span class="energy-number"><span id="energyText">1000</span> / 1000</span>
+   <button class="settings-button" id="settingsBtn">⚙️</button>
   </div>
+ </div>
+ <div class="energy-bar"><div id="energyBar"></div></div>
+ <div class="energy-bottom"><span>🌿</span><span id="regenText">Penuh</span></div>
+</section>
 
-  <section class="board-section">
-    <div class="board" id="board"></div>
-  </section>
+<div class="settings-panel" id="settingsPanel">
+ <div class="settings-title">⚙️ Pengaturan</div>
+ <div class="setting-row"><span>🎵 Musik latar</span><input type="checkbox" id="musicToggle"></div>
+ <div class="setting-row"><span>🔔 Sound effect</span><input type="checkbox" id="sfxToggle"></div>
+ <div class="setting-row"><span>Volume musik</span><input type="range" id="musicVolume" min="0" max="100"></div>
+ <div class="setting-row"><span>Volume efek suara</span><input type="range" id="sfxVolume" min="0" max="100"></div>
+</div>
 
-  <section class="pandora">
-    <div class="pandora-art" id="pandoraArt">🎁</div>
-    <div class="pandora-info">
-      <div class="pandora-name">🍃 Pandora Box</div>
-      <button class="summon" id="summonBtn">SUMMON · ⚡ 1</button>
-    </div>
-  </section>
+<section class="boxes">
+ <button class="box-card active" id="beastSelect">
+  <span class="box-thumb">
+   <img src="assets/box-beast.png" alt="Beast Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="fallback" style="display:none">🐲</span>
+  </span>
+  <span class="box-copy"><span class="box-name">Beast Box</span><span class="box-desc">Makhluk ajaib</span></span>
+ </button>
 
-  <div class="stats">
-    <span>Summon: <strong id="summonCount">0</strong></span>
-    <span>Merge: <strong id="mergeCount">0</strong></span>
-    <span>🌱 <strong id="boardCount">0/25</strong></span>
-  </div>
+ <button class="box-card" id="natureSelect">
+  <span class="box-thumb">
+   <img src="assets/box-nature.png" alt="Nature Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+   <span class="fallback" style="display:none">🌿</span>
+  </span>
+  <span class="box-copy"><span class="box-name">Nature Box</span><span class="box-desc">Benda alam</span></span>
+ </button>
+</section>
 
+<section class="board-section">
+ <div class="board" id="board"></div>
+</section>
+
+<section class="pandora">
+ <div class="pandora-art" id="pandoraArt">
+  <img id="activeBoxImage" src="assets/box-beast.png" alt="Box">
+  <span id="activeBoxFallback" style="display:none">🐲</span>
+ </div>
+ <div class="pandora-info">
+  <div class="pandora-name" id="activeBoxName">🐲 Beast Box</div>
+  <div class="pandora-meta" id="quotaText">70 / 70 summon tersedia</div>
+  <button class="summon" id="summonBtn">SUMMON · ⚡ 1</button>
+ </div>
+</section>
+
+<div class="stats">
+ <span>Summon: <strong id="summonCount">0</strong></span>
+ <span>Merge: <strong id="mergeCount">0</strong></span>
+ <span>🌱 <strong id="boardCount">0/25</strong></span>
+</div>
 </main>
 
 <div class="notice" id="notice"></div>
 
 <script>
-/* =====================================
-   CREATURE COLLECTION
-===================================== */
-
-const creatures = [
+const collections={
+ beast:[
   {name:"Sprout",emoji:"🐣"},
   {name:"Mossling",emoji:"🐸"},
   {name:"Leafy",emoji:"🦎"},
@@ -559,653 +153,674 @@ const creatures = [
   {name:"Ancient One",emoji:"👑"},
   {name:"Eternal",emoji:"🌟"},
   {name:"Divine",emoji:"🔮"}
-];
+ ],
+ nature:[
+  {name:"Daun",emoji:"🍃"},
+  {name:"Rumput",emoji:"🌱"},
+  {name:"Jamur",emoji:"🍄"},
+  {name:"Bunga",emoji:"🌼"},
+  {name:"Pakis",emoji:"🌿"},
+  {name:"Semanggi",emoji:"☘️"},
+  {name:"Buah Ajaib",emoji:"🍎"},
+  {name:"Kristal",emoji:"💎"},
+  {name:"Pohon Kecil",emoji:"🌳"},
+  {name:"Bunga Cahaya",emoji:"🌸"},
+  {name:"Pohon Kuno",emoji:"🌲"},
+  {name:"Jantung Alam",emoji:"🌺"}
+ ]
+};
 
-const MAX_ENERGY = 1000;
-const REGEN_TIME = 30000;
-const SIZE = 25;
-const SAVE_KEY = "mythic_merge_save";
+const MAX_ENERGY=1000;
+const REGEN_TIME=30000;
+const SIZE=25;
+const MAX_SUMMONS=70;
+const COOLDOWN=60000;
+const SAVE_KEY="mythic_merge_save";
+const AUDIO_KEY="mythic_merge_audio_settings";
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
+let selectedBox="beast";
+let dragData=null;
+let dragGhost=null;
+let animatedSlot=-1;
+let noticeTimer=null;
 
-let game;
-let dragData = null;
-let dragGhost = null;
-let animatedSlot = -1;
-let noticeTimer;
+function freshState(){
+ return {
+  energy:MAX_ENERGY,
+  lastEnergyAt:Date.now(),
+  cells:Array(SIZE).fill(null),
+  summons:0,
+  merges:0,
+  quotaUsed:0,
+  cooldownUntil:0
+ };
+}
 
-/* =====================================
-   SAVE SYSTEM
-===================================== */
+function loadGame(){
+ try{
+  const d=JSON.parse(localStorage.getItem(SAVE_KEY));
+  if(!d||!Array.isArray(d.cells)||d.cells.length!==SIZE)return freshState();
 
-function freshState() {
   return {
-    energy:MAX_ENERGY,
-    lastEnergyAt:Date.now(),
-    cells:Array(SIZE).fill(null),
-    summons:0,
-    merges:0
-  };
-}
-
-function loadGame() {
-  try {
-    const data = JSON.parse(localStorage.getItem(SAVE_KEY));
-
-    if(!data || !Array.isArray(data.cells) ||
-       data.cells.length !== SIZE) return freshState();
-
+   energy:Math.max(0,Math.min(MAX_ENERGY,Number(d.energy)||0)),
+   lastEnergyAt:Number(d.lastEnergyAt)||Date.now(),
+   cells:d.cells.map(item=>{
+    if(!item||!Number.isFinite(Number(item.level)))return null;
     return {
-      energy:Math.max(0,Math.min(MAX_ENERGY,Number(data.energy)||0)),
-      lastEnergyAt:Number(data.lastEnergyAt)||Date.now(),
-      cells:data.cells.map(item =>
-        item && Number.isFinite(item.level)
-          ? {level:Math.max(1,Math.min(12,item.level))}
-          : null
-      ),
-      summons:Number(data.summons)||0,
-      merges:Number(data.merges)||0
+     type:item.type==="nature"?"nature":"beast",
+     level:Math.max(1,Math.min(12,Number(item.level)))
     };
-  } catch {
-    return freshState();
-  }
+   }),
+   summons:Number(d.summons)||0,
+   merges:Number(d.merges)||0,
+   quotaUsed:Math.max(0,Math.min(70,Number(d.quotaUsed)||0)),
+   cooldownUntil:Number(d.cooldownUntil)||0
+  };
+ }catch{return freshState();}
 }
 
-game = loadGame();
+let game=loadGame();
 
-function saveGame() {
-  try {
-    localStorage.setItem(SAVE_KEY,JSON.stringify(game));
-  } catch(e) {}
+function saveGame(){
+ try{
+  localStorage.setItem(SAVE_KEY,JSON.stringify(game));
+ }catch(e){}
 }
 
-/* =====================================
-   ENERGY
-===================================== */
-
-function regenerate() {
-  const now = Date.now();
-
-  if(game.energy >= MAX_ENERGY) {
-    game.energy = MAX_ENERGY;
-    game.lastEnergyAt = now;
-  } else {
-    const elapsed = Math.max(0,now-game.lastEnergyAt);
-    const gained = Math.floor(elapsed/REGEN_TIME);
-
-    if(gained > 0) {
-      game.energy = Math.min(MAX_ENERGY,game.energy+gained);
-      game.lastEnergyAt += gained*REGEN_TIME;
-    }
-
-    if(game.energy >= MAX_ENERGY) {
-      game.lastEnergyAt = now;
-    }
-  }
-
+function refreshQuota(){
+ if(game.cooldownUntil&&Date.now()>=game.cooldownUntil){
+  game.quotaUsed=0;
+  game.cooldownUntil=0;
   saveGame();
+  showNotice("✨ Kuota summon telah pulih!");
+ }
 }
 
-function updateEnergy() {
-  regenerate();
+function quotaRemaining(){
+ refreshQuota();
+ return MAX_SUMMONS-game.quotaUsed;
+}
 
-  $("energyText").textContent = game.energy;
-  $("energyBar").style.width =
-    (game.energy/MAX_ENERGY*100)+"%";
+function updateQuotaUI(){
+ refreshQuota();
+ const left=MAX_SUMMONS-game.quotaUsed;
+ const btn=$("summonBtn");
 
-  if(game.energy >= MAX_ENERGY) {
-    $("regenText").textContent = "Penuh";
-  } else {
-    const remaining = Math.ceil(
-      (REGEN_TIME-(Date.now()-game.lastEnergyAt))/1000
-    );
+ if(game.cooldownUntil){
+  const sec=Math.max(0,Math.ceil((game.cooldownUntil-Date.now())/1000));
+  $("quotaText").textContent="Cooldown · "+sec+" detik";
+  btn.textContent="MENUNGGU · "+sec+"s";
+ }else{
+  $("quotaText").textContent=left+" / 70 summon tersedia";
+  btn.textContent="SUMMON · ⚡ 1";
+ }
 
-    $("regenText").textContent =
-      "⚡ "+Math.max(0,remaining)+"s";
+ btn.disabled=left<=0||game.energy<1||game.cells.every(Boolean);
+}
+
+function regenerate(){
+ const now=Date.now();
+
+ if(game.energy>=MAX_ENERGY){
+  game.energy=MAX_ENERGY;
+  game.lastEnergyAt=now;
+ }else{
+  const elapsed=Math.max(0,now-game.lastEnergyAt);
+  const gained=Math.floor(elapsed/REGEN_TIME);
+
+  if(gained>0){
+   game.energy=Math.min(MAX_ENERGY,game.energy+gained);
+   game.lastEnergyAt+=gained*REGEN_TIME;
   }
+
+  if(game.energy>=MAX_ENERGY)game.lastEnergyAt=now;
+ }
+
+ saveGame();
 }
 
-/* =====================================
-   RENDER BOARD
-===================================== */
+function updateEnergy(){
+ regenerate();
 
-function getCreature(level) {
-  return creatures[Math.min(level-1,creatures.length-1)];
+ $("energyText").textContent=game.energy;
+ $("energyBar").style.width=(game.energy/MAX_ENERGY*100)+"%";
+
+ if(game.energy>=MAX_ENERGY){
+  $("regenText").textContent="Penuh";
+ }else{
+  const s=Math.ceil((REGEN_TIME-(Date.now()-game.lastEnergyAt))/1000);
+  $("regenText").textContent="⚡ "+Math.max(0,s)+"s";
+ }
+
+ updateQuotaUI();
 }
 
-function render() {
-  updateEnergy();
-
-  const board = $("board");
-  board.innerHTML = "";
-
-  game.cells.forEach((item,index)=>{
-    const cell = document.createElement("div");
-
-    cell.className =
-      "cell"+(!item?" empty":"")+
-      (animatedSlot === index?" summoning":"");
-
-    cell.dataset.index = index;
-
-    if(item) {
-      const creature = getCreature(item.level);
-
-      cell.innerHTML = `
-        <span class="level">Lv.${item.level}</span>
-        <span class="creature">${creature.emoji}</span>
-        <span class="creature-name">${creature.name}</span>
-      `;
-    }
-
-    board.appendChild(cell);
-  });
-
-  const count = game.cells.filter(Boolean).length;
-
-  $("boardCount").textContent = count+"/25";
-  $("summonCount").textContent = game.summons;
-  $("mergeCount").textContent = game.merges;
-
-  $("summonBtn").disabled =
-    game.energy < 1 || count >= SIZE;
+function getItem(type,level){
+ return collections[type][Math.min(level-1,collections[type].length-1)];
 }
 
-/* =====================================
-   FLOATING DRAG SYSTEM
-===================================== */
+function render(){
+ updateEnergy();
 
-const board = $("board");
+ const board=$("board");
+ board.innerHTML="";
+
+ game.cells.forEach((item,index)=>{
+  const cell=document.createElement("div");
+  cell.className="cell"+(!item?" empty":"")+(animatedSlot===index?" summoning":"");
+  cell.dataset.index=index;
+
+  if(item){
+   const info=getItem(item.type,item.level);
+   cell.innerHTML=
+    `<span class="level">Lv.${item.level}</span>
+     <span class="creature">${info.emoji}</span>
+     <span class="creature-name">${info.name}</span>`;
+  }
+
+  board.appendChild(cell);
+ });
+
+ $("summonCount").textContent=game.summons;
+ $("mergeCount").textContent=game.merges;
+ $("boardCount").textContent=game.cells.filter(Boolean).length+"/25";
+ updateQuotaUI();
+}
+
+function showNotice(message){
+ const el=$("notice");
+ el.textContent=message;
+ el.classList.add("show");
+ clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>el.classList.remove("show"),1900);
+}
+
+/* Pemilihan box */
+function selectBox(type){
+ selectedBox=type;
+
+ $("beastSelect").classList.toggle("active",type==="beast");
+ $("natureSelect").classList.toggle("active",type==="nature");
+
+ const beast=type==="beast";
+
+ $("activeBoxName").textContent=beast?"🐲 Beast Box":"🌿 Nature Box";
+ $("activeBoxImage").src=beast?"assets/box-beast.png":"assets/box-nature.png";
+ $("activeBoxImage").style.display="block";
+ $("activeBoxFallback").style.display="none";
+ $("activeBoxFallback").textContent=beast?"🐲":"🌿";
+
+ $("activeBoxImage").onerror=function(){
+  this.style.display="none";
+  $("activeBoxFallback").style.display="block";
+ };
+}
+
+$("beastSelect").addEventListener("click",()=>selectBox("beast"));
+$("natureSelect").addEventListener("click",()=>selectBox("nature"));
+
+/* Summon */
+function summon(){
+ regenerate();
+ refreshQuota();
+
+ if(game.cooldownUntil){
+  showNotice("Kedua box sedang cooldown!");
+  updateQuotaUI();
+  return;
+ }
+
+ if(game.energy<1){
+  showNotice("Energi belum cukup!");
+  return;
+ }
+
+ const slot=game.cells.findIndex(x=>!x);
+
+ if(slot<0){
+  showNotice("Taman penuh!");
+  return;
+ }
+
+ if(game.quotaUsed>=MAX_SUMMONS){
+  showNotice("Kuota summon habis!");
+  return;
+ }
+
+ game.energy--;
+ game.cells[slot]={type:selectedBox,level:1};
+ game.summons++;
+ game.quotaUsed++;
+
+ if(game.quotaUsed>=MAX_SUMMONS){
+  game.cooldownUntil=Date.now()+COOLDOWN;
+ }
+
+ animatedSlot=slot;
+ saveGame();
+ render();
+
+ const box=$("pandoraArt");
+ box.classList.remove("shaking");
+ void box.offsetWidth;
+ box.classList.add("shaking");
+
+ const rect=$("board").children[slot].getBoundingClientRect();
+
+ createParticles(
+  rect.left+rect.width/2,
+  rect.top+rect.height/2,
+  18
+ );
+
+ summonSound();
+
+ setTimeout(()=>{
+  animatedSlot=-1;
+  render();
+ },750);
+}
+
+/* Drag and drop */
+const board=$("board");
 
 board.addEventListener("pointerdown",event=>{
-  const cell = event.target.closest(".cell");
+ const cell=event.target.closest(".cell");
 
-  if(!cell || dragData) return;
+ if(!cell||dragData)return;
 
-  const from = Number(cell.dataset.index);
+ const from=Number(cell.dataset.index);
+ if(!game.cells[from])return;
 
-  if(!game.cells[from]) return;
+ const rect=cell.getBoundingClientRect();
 
-  const rect = cell.getBoundingClientRect();
+ dragData={
+  from,
+  pointerId:event.pointerId,
+  startX:event.clientX,
+  startY:event.clientY,
+  dragging:false
+ };
 
-  dragData = {
-    from,
-    pointerId:event.pointerId,
-    startX:event.clientX,
-    startY:event.clientY,
-    dragging:false
-  };
+ dragGhost=cell.cloneNode(true);
+ dragGhost.className="drag-ghost";
+ dragGhost.style.width=rect.width+"px";
+ dragGhost.style.height=rect.height+"px";
+ dragGhost.style.left=event.clientX+"px";
+ dragGhost.style.top=event.clientY+"px";
 
-  // Floating copy of creature
-  dragGhost = cell.cloneNode(true);
-  dragGhost.className = "drag-ghost lift";
-
-  dragGhost.style.width = rect.width+"px";
-  dragGhost.style.height = rect.height+"px";
-  dragGhost.style.left = event.clientX+"px";
-  dragGhost.style.top = event.clientY+"px";
-
-  document.body.appendChild(dragGhost);
-
-  cell.classList.add("dragging");
+ document.body.appendChild(dragGhost);
+ cell.classList.add("dragging");
 });
 
 document.addEventListener("pointermove",event=>{
-  if(!dragData || !dragGhost) return;
+ if(!dragData||!dragGhost||event.pointerId!==dragData.pointerId)return;
 
-  if(event.pointerId !== dragData.pointerId) return;
+ const distance=Math.hypot(
+  event.clientX-dragData.startX,
+  event.clientY-dragData.startY
+ );
 
-  const distance = Math.hypot(
-    event.clientX-dragData.startX,
-    event.clientY-dragData.startY
-  );
+ if(distance>5)dragData.dragging=true;
+ if(!dragData.dragging)return;
 
-  if(distance > 5) dragData.dragging = true;
+ dragGhost.style.left=event.clientX+"px";
+ dragGhost.style.top=event.clientY+"px";
 
-  if(!dragData.dragging) return;
+ document.querySelectorAll(".cell.drag-over").forEach(el=>{
+  el.classList.remove("drag-over");
+ });
 
-  dragGhost.style.left = event.clientX+"px";
-  dragGhost.style.top = event.clientY+"px";
+ const target=document.elementFromPoint(event.clientX,event.clientY);
+ const targetCell=target?.closest(".cell");
 
-  document.querySelectorAll(".cell.drag-over")
-    .forEach(el=>el.classList.remove("drag-over"));
-
-  const target = document.elementFromPoint(
-    event.clientX,event.clientY
-  );
-
-  const targetCell = target?.closest(".cell");
-
-  if(targetCell) {
-    const to = Number(targetCell.dataset.index);
-
-    if(to !== dragData.from) {
-      targetCell.classList.add("drag-over");
-    }
-  }
+ if(targetCell&&Number(targetCell.dataset.index)!==dragData.from){
+  targetCell.classList.add("drag-over");
+ }
 },{passive:true});
 
 document.addEventListener("pointerup",event=>{
-  if(!dragData) return;
+ if(!dragData||event.pointerId!==dragData.pointerId)return;
 
-  if(event.pointerId !== dragData.pointerId) return;
+ const from=dragData.from;
+ const wasDragging=dragData.dragging;
 
-  const from = dragData.from;
-  const wasDragging = dragData.dragging;
+ const target=document.elementFromPoint(event.clientX,event.clientY);
+ const targetCell=target?.closest(".cell");
+ const to=targetCell?Number(targetCell.dataset.index):-1;
 
-  const target = document.elementFromPoint(
-    event.clientX,event.clientY
-  );
+ cleanupDrag();
 
-  const targetCell = target?.closest(".cell");
-  const to = targetCell ? Number(targetCell.dataset.index):-1;
-
-  cleanupDrag();
-
-  if(wasDragging && to >= 0 && to !== from) {
-    moveOrMerge(from,to);
-  }
+ if(wasDragging&&to>=0&&to!==from){
+  moveOrMerge(from,to);
+ }
 });
 
-function cleanupDrag() {
-  if(dragGhost) {
-    dragGhost.remove();
-    dragGhost = null;
-  }
+function cleanupDrag(){
+ if(dragGhost){
+  dragGhost.remove();
+  dragGhost=null;
+ }
 
-  document.querySelectorAll(".cell").forEach(el=>{
-    el.classList.remove("dragging","drag-over");
-  });
+ document.querySelectorAll(".cell").forEach(el=>{
+  el.classList.remove("dragging","drag-over");
+ });
 
-  dragData = null;
+ dragData=null;
 }
 
 document.addEventListener("pointercancel",cleanupDrag);
 
-/* =====================================
-   MOVE AND MERGE
-===================================== */
+/* Merge */
+function moveOrMerge(from,to){
+ const a=game.cells[from];
+ const b=game.cells[to];
 
-function moveOrMerge(from,to) {
-  const a = game.cells[from];
-  const b = game.cells[to];
+ if(!a)return;
 
-  if(!a) return;
-
-  // Move to empty cell
-  if(!b) {
-    game.cells[to] = a;
-    game.cells[from] = null;
-
-    saveGame();
-    render();
-    return;
-  }
-
-  // Merge equal levels
-  if(a.level === b.level) {
-
-    if(a.level >= 12) {
-      showNotice("Level maksimum!");
-      return;
-    }
-
-    const rect = board.children[to].getBoundingClientRect();
-
-    game.cells[to] = {level:a.level+1};
-    game.cells[from] = null;
-    game.merges++;
-
-    saveGame();
-    render();
-
-    // Merge animation
-    const target = board.children[to];
-    target.classList.add("merging");
-
-    createMergeFlash(
-      rect.left+rect.width/2,
-      rect.top+rect.height/2
-    );
-
-    createParticles(
-      rect.left+rect.width/2,
-      rect.top+rect.height/2,
-      15
-    );
-
-    mergeSound();
-
-    const creature = getCreature(a.level+1);
-    showNotice("✨ "+creature.name+" ditemukan!");
-
-    return;
-  }
-}
-
-/* =====================================
-   PARTICLES AND EFFECTS
-===================================== */
-
-function createParticles(x,y,count=10) {
-  for(let i=0;i<count;i++) {
-    const p = document.createElement("div");
-    p.className = "particle";
-
-    p.style.left = x+"px";
-    p.style.top = y+"px";
-
-    p.style.setProperty("--x",(Math.random()-.5)*130+"px");
-    p.style.setProperty("--y",(Math.random()-.5)*130+"px");
-
-    document.body.appendChild(p);
-
-    setTimeout(()=>p.remove(),750);
-  }
-}
-
-function createMergeFlash(x,y) {
-  const flash = document.createElement("div");
-  flash.className = "merge-flash";
-
-  flash.style.width = "35px";
-  flash.style.height = "35px";
-  flash.style.left = (x-17)+"px";
-  flash.style.top = (y-17)+"px";
-
-  document.body.appendChild(flash);
-
-  setTimeout(()=>flash.remove(),500);
-}
-
-/* =====================================
-   PANDORA SUMMON
-===================================== */
-
-function summon() {
-  regenerate();
-
-  if(game.energy < 1) {
-    showNotice("Energi belum cukup!");
-    return;
-  }
-
-  const slot = game.cells.findIndex(item=>!item);
-
-  if(slot === -1) {
-    showNotice("Taman penuh!");
-    return;
-  }
-
-  game.energy--;
-  game.cells[slot] = {level:1};
-  game.summons++;
-
-  animatedSlot = slot;
-
+ if(!b){
+  game.cells[to]=a;
+  game.cells[from]=null;
   saveGame();
   render();
+  return;
+ }
 
-  // Pandora shake
-  const box = $("pandoraArt");
-  box.classList.remove("shaking");
-  void box.offsetWidth;
-  box.classList.add("shaking");
+ if(a.type!==b.type){
+  showNotice("Jenis berbeda! Beast dan Nature tidak bisa digabung.");
+  return;
+ }
 
-  // Summon particles
-  const rect = board.children[slot].getBoundingClientRect();
+ if(a.level!==b.level){
+  showNotice("Level berbeda! Gabungkan benda dengan level yang sama.");
+  return;
+ }
 
-  createParticles(
-    rect.left+rect.width/2,
-    rect.top+rect.height/2,
-    18
-  );
+ if(a.level>=12){
+  showNotice("Level maksimum!");
+  return;
+ }
 
-  summonSound();
+ const rect=board.children[to].getBoundingClientRect();
+ const nextLevel=a.level+1;
 
-  setTimeout(()=>{
-    animatedSlot = -1;
-    render();
-  },750);
+ game.cells[to]={type:a.type,level:nextLevel};
+ game.cells[from]=null;
+ game.merges++;
+
+ saveGame();
+ render();
+
+ board.children[to].classList.add("merging");
+
+ createMergeFlash(
+  rect.left+rect.width/2,
+  rect.top+rect.height/2
+ );
+
+ createParticles(
+  rect.left+rect.width/2,
+  rect.top+rect.height/2,
+  16
+ );
+
+ mergeSound();
+
+ showNotice("✨ "+getItem(a.type,nextLevel).name+" ditemukan!");
 }
 
-/* =====================================
-   NOTIFICATION
-===================================== */
+/* Partikel */
+function createParticles(x,y,count=10){
+ for(let i=0;i<count;i++){
+  const p=document.createElement("div");
+  p.className="particle";
+  p.style.left=x+"px";
+  p.style.top=y+"px";
+  p.style.setProperty("--x",(Math.random()-.5)*130+"px");
+  p.style.setProperty("--y",(Math.random()-.5)*130+"px");
 
-function showNotice(message) {
-  const el = $("notice");
-
-  el.textContent = message;
-  el.classList.add("show");
-
-  clearTimeout(noticeTimer);
-
-  noticeTimer = setTimeout(()=>{
-    el.classList.remove("show");
-  },1800);
+  document.body.appendChild(p);
+  setTimeout(()=>p.remove(),750);
+ }
 }
 
-/* =====================================
-   AUDIO SYSTEM
-   Original synthesized ambient music
-===================================== */
+function createMergeFlash(x,y){
+ const f=document.createElement("div");
+ f.className="merge-flash";
+ f.style.width="35px";
+ f.style.height="35px";
+ f.style.left=(x-17)+"px";
+ f.style.top=(y-17)+"px";
 
-let audioContext = null;
-let musicBus = null;
-let sfxBus = null;
-let musicTimer = null;
-let musicStep = 0;
+ document.body.appendChild(f);
+ setTimeout(()=>f.remove(),500);
+}
 
-let audioSettings = {
-  music:true,
-  sfx:true,
-  musicVolume:.25,
-  sfxVolume:.65
+/* Pengaturan audio tersimpan */
+const defaultAudio={
+ music:true,
+ sfx:true,
+ musicVolume:25,
+ sfxVolume:65
 };
 
-function initAudio() {
-  if(audioContext) return;
-
-  const AudioCtx = window.AudioContext ||
-                   window.webkitAudioContext;
-
-  if(!AudioCtx) return;
-
-  audioContext = new AudioCtx();
-
-  musicBus = audioContext.createGain();
-  sfxBus = audioContext.createGain();
-
-  musicBus.connect(audioContext.destination);
-  sfxBus.connect(audioContext.destination);
-
-  updateAudioVolumes();
+function loadAudioSettings(){
+ try{
+  return {
+   ...defaultAudio,
+   ...JSON.parse(localStorage.getItem(AUDIO_KEY)||"{}")
+  };
+ }catch{
+  return {...defaultAudio};
+ }
 }
 
-function updateAudioVolumes() {
-  if(!audioContext) return;
+let audioSettings=loadAudioSettings();
 
-  musicBus.gain.setTargetAtTime(
-    audioSettings.music ? audioSettings.musicVolume:0,
-    audioContext.currentTime,.08
-  );
-
-  sfxBus.gain.setTargetAtTime(
-    audioSettings.sfx ? audioSettings.sfxVolume:0,
-    audioContext.currentTime,.04
-  );
+function saveAudioSettings(){
+ try{
+  localStorage.setItem(AUDIO_KEY,JSON.stringify(audioSettings));
+ }catch(e){}
 }
 
-function tone(freq,duration,volume=.15,type="sine",bus=sfxBus) {
-  if(!audioContext || !bus) return;
+$("musicToggle").checked=!!audioSettings.music;
+$("sfxToggle").checked=!!audioSettings.sfx;
+$("musicVolume").value=audioSettings.musicVolume;
+$("sfxVolume").value=audioSettings.sfxVolume;
 
-  const osc = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+let audioContext=null;
+let musicBus=null;
+let sfxBus=null;
+let musicTimer=null;
+let musicStep=0;
 
-  osc.type = type;
-  osc.frequency.setValueAtTime(freq,audioContext.currentTime);
+function initAudio(){
+ if(audioContext)return;
 
-  gain.gain.setValueAtTime(volume,audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    .001,audioContext.currentTime+duration
-  );
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)return;
 
-  osc.connect(gain);
-  gain.connect(bus);
+ audioContext=new Ctx();
 
-  osc.start();
-  osc.stop(audioContext.currentTime+duration);
+ musicBus=audioContext.createGain();
+ sfxBus=audioContext.createGain();
+
+ musicBus.connect(audioContext.destination);
+ sfxBus.connect(audioContext.destination);
+
+ updateAudioVolumes();
 }
 
-function summonSound() {
-  initAudio();
-  if(!audioContext || !audioSettings.sfx) return;
+function updateAudioVolumes(){
+ if(!audioContext)return;
 
-  tone(520,.2,.22);
-  setTimeout(()=>tone(780,.25,.18),90);
-  setTimeout(()=>tone(1050,.35,.13),180);
+ musicBus.gain.setTargetAtTime(
+  audioSettings.music?audioSettings.musicVolume/100:0,
+  audioContext.currentTime,.08
+ );
+
+ sfxBus.gain.setTargetAtTime(
+  audioSettings.sfx?audioSettings.sfxVolume/100:0,
+  audioContext.currentTime,.04
+ );
 }
 
-function mergeSound() {
-  initAudio();
-  if(!audioContext || !audioSettings.sfx) return;
+function tone(freq,duration,volume=.15,type="sine",bus=sfxBus){
+ if(!audioContext||!bus)return;
 
-  tone(400,.22,.22);
-  setTimeout(()=>tone(620,.25,.2),80);
-  setTimeout(()=>tone(880,.35,.2),160);
-  setTimeout(()=>tone(1200,.45,.13),250);
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+ const now=audioContext.currentTime;
+
+ osc.type=type;
+ osc.frequency.setValueAtTime(freq,now);
+
+ gain.gain.setValueAtTime(volume,now);
+ gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+
+ osc.connect(gain);
+ gain.connect(bus);
+
+ osc.start(now);
+ osc.stop(now+duration);
 }
 
-/* Forest ambient melody */
-const melody = [
-  261.63,329.63,392,329.63,
-  293.66,349.23,440,349.23,
-  261.63,392,523.25,392,
-  293.66,440,523.25,440
+function summonSound(){
+ initAudio();
+ if(!audioContext||!audioSettings.sfx)return;
+
+ tone(520,.2,.22);
+ setTimeout(()=>tone(780,.25,.18),90);
+ setTimeout(()=>tone(1050,.35,.13),180);
+}
+
+function mergeSound(){
+ initAudio();
+ if(!audioContext||!audioSettings.sfx)return;
+
+ tone(400,.22,.22);
+ setTimeout(()=>tone(620,.25,.2),80);
+ setTimeout(()=>tone(880,.35,.2),160);
+ setTimeout(()=>tone(1200,.45,.13),250);
+}
+
+const melody=[
+ 261.63,329.63,392,329.63,
+ 293.66,349.23,440,349.23,
+ 261.63,392,523.25,392,
+ 293.66,440,523.25,440
 ];
 
-function playMusicNote(freq) {
-  if(!audioContext || !audioSettings.music) return;
+function playMusicNote(freq){
+ if(!audioContext||!audioSettings.music)return;
 
-  const now = audioContext.currentTime;
+ const now=audioContext.currentTime;
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
 
-  const osc = audioContext.createOscillator();
-  const gain = audioContext.createGain();
+ osc.type="sine";
+ osc.frequency.value=freq;
 
-  osc.type = "sine";
-  osc.frequency.value = freq;
+ gain.gain.setValueAtTime(.001,now);
+ gain.gain.linearRampToValueAtTime(.055,now+.5);
+ gain.gain.linearRampToValueAtTime(.001,now+3);
 
-  gain.gain.setValueAtTime(.001,now);
-  gain.gain.linearRampToValueAtTime(.055,now+.5);
-  gain.gain.linearRampToValueAtTime(.001,now+3);
+ osc.connect(gain);
+ gain.connect(musicBus);
 
-  osc.connect(gain);
-  gain.connect(musicBus);
-
-  osc.start(now);
-  osc.stop(now+3.1);
+ osc.start(now);
+ osc.stop(now+3.1);
 }
 
-function startMusic() {
-  initAudio();
-  if(!audioContext) return;
+function startMusic(){
+ initAudio();
+ if(!audioContext)return;
 
-  audioContext.resume();
+ audioContext.resume();
 
-  if(musicTimer) return;
+ if(musicTimer)return;
 
-  musicTimer = setInterval(()=>{
-    if(!audioSettings.music) return;
-
-    playMusicNote(melody[musicStep%melody.length]);
-    musicStep++;
-  },1500);
-}
-
-function stopMusic() {
-  if(musicTimer) {
-    clearInterval(musicTimer);
-    musicTimer = null;
+ musicTimer=setInterval(()=>{
+  if(audioSettings.music){
+   playMusicNote(melody[musicStep%melody.length]);
+   musicStep++;
   }
+ },1500);
 }
 
-function updateAudio() {
-  initAudio();
-
-  if(!audioContext) return;
-
-  updateAudioVolumes();
-
-  if(audioSettings.music) {
-    startMusic();
-  } else {
-    stopMusic();
-  }
+function stopMusic(){
+ if(musicTimer){
+  clearInterval(musicTimer);
+  musicTimer=null;
+ }
 }
 
-/* =====================================
-   SETTINGS
-===================================== */
+function updateAudio(){
+ initAudio();
+ if(!audioContext)return;
+
+ updateAudioVolumes();
+
+ if(audioSettings.music)startMusic();
+ else stopMusic();
+
+ saveAudioSettings();
+}
 
 $("settingsBtn").addEventListener("click",()=>{
-  $("settingsPanel").classList.toggle("open");
+ $("settingsPanel").classList.toggle("open");
 });
 
 $("musicToggle").addEventListener("change",e=>{
-  audioSettings.music = e.target.checked;
-  updateAudio();
+ audioSettings.music=e.target.checked;
+ updateAudio();
 });
 
 $("sfxToggle").addEventListener("change",e=>{
-  audioSettings.sfx = e.target.checked;
-  updateAudio();
+ audioSettings.sfx=e.target.checked;
+ updateAudio();
 });
 
 $("musicVolume").addEventListener("input",e=>{
-  audioSettings.musicVolume = e.target.value/100;
-  updateAudioVolumes();
+ audioSettings.musicVolume=Number(e.target.value);
+ updateAudioVolumes();
+ saveAudioSettings();
 });
 
 $("sfxVolume").addEventListener("input",e=>{
-  audioSettings.sfxVolume = e.target.value/100;
-  updateAudioVolumes();
+ audioSettings.sfxVolume=Number(e.target.value);
+ updateAudioVolumes();
+ saveAudioSettings();
 });
 
-// iPhone Safari requires user interaction for audio
 document.addEventListener("pointerdown",()=>{
-  initAudio();
+ initAudio();
 
-  if(audioContext && audioContext.state==="suspended") {
-    audioContext.resume();
-  }
+ if(audioContext&&audioContext.state==="suspended"){
+  audioContext.resume();
+ }
 
-  if(audioSettings.music) startMusic();
+ if(audioSettings.music)startMusic();
 },{once:true});
-
-/* =====================================
-   EVENTS
-===================================== */
 
 $("summonBtn").addEventListener("click",summon);
 $("pandoraArt").addEventListener("click",summon);
 
-/* =====================================
-   START
-===================================== */
-
+/* Jalankan game */
 render();
 
 setInterval(()=>{
-  const oldEnergy = game.energy;
+ const oldEnergy=game.energy;
 
-  regenerate();
+ regenerate();
+ refreshQuota();
 
-  if(oldEnergy !== game.energy) {
-    render();
-  } else {
-    updateEnergy();
-  }
+ if(oldEnergy!==game.energy){
+  render();
+ }else{
+  updateEnergy();
+ }
 },1000);
 
 </script>
