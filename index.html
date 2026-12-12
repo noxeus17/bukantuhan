@@ -10,9 +10,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at 50% 0%,#365b3b,transparent 55%),linear-gradient(160deg,#182f22,#0b1812 85%);overflow-x:hidden}
 .game{width:100%;max-width:560px;margin:auto}
-.energy-panel{background:linear-gradient(110deg,#294832,#1c3425);border:1px solid #a9d88e40;border-radius:14px;padding:8px 13px 6px;margin-bottom:8px}
+.energy-panel{background:linear-gradient(110deg,#294832,#1c3425);border:1px solid #a9d88e40;border-radius:14px;padding:8px 13px 9px;margin-bottom:8px}
 .energy-top{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px}
-.regen-top{font-size:13px;font-weight:800;color:#d7e5cf;min-width:44px}
+.regen-top{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:800;color:#d7e5cf;min-width:44px}
+.regen-icons{font-size:14px;line-height:1;letter-spacing:1px}
 .energy-number{color:var(--gold);font-weight:800;font-size:14px}
 .settings-button{width:34px;height:34px;border:1px solid #b8d49b55;border-radius:50%;background:#344e37;color:white;font-size:17px;cursor:pointer}
 .energy-bar{height:7px;border-radius:20px;background:#0c1b14;overflow:hidden}
@@ -101,14 +102,13 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 
 <section class="energy-panel">
  <div class="energy-top">
-  <span class="regen-top" id="regenText">Penuh</span>
+  <span class="regen-top"><span class="regen-icons">🍀⚡</span><span id="regenText">Penuh</span></span>
   <div style="display:flex;align-items:center;gap:10px">
-   <span class="energy-number"><span id="energyText">1000</span> / 1000</span>
+   <span class="energy-number"><span id="energyText">500</span> / 500</span>
    <button class="settings-button" id="settingsBtn">⚙️</button>
   </div>
  </div>
  <div class="energy-bar"><div id="energyBar"></div></div>
- <div class="energy-bottom"><span>🌿</span></div>
 </section>
 
 <div class="settings-panel" id="settingsPanel">
@@ -192,7 +192,7 @@ const collections={
 const BOX_NAMES={beast:"Beast Box",nature:"Nature Box"};
 const TYPES=["beast","nature"];
 
-const MAX_ENERGY=1000;
+const MAX_ENERGY=500;
 const REGEN_TIME=30000;
 const COLS=6;
 const ROWS=7;
