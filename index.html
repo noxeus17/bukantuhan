@@ -54,6 +54,28 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .drag-ghost{position:fixed;z-index:99999;pointer-events:none;font-size:46px;line-height:1;transform:translate(-50%,-50%) scale(1.25);filter:drop-shadow(0 8px 8px #000a);will-change:left,top}
 
 /* Box summon di bawah papan */
+.topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.stat-pill{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 13px 0 3px;border-radius:22px;background:#0000004d;border:1px solid var(--t-line);overflow:hidden;min-width:0}
+.stat-pill.energy{flex:1}
+.stat-pill.gem{min-width:92px}
+.stat-ico{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:50%;font-size:20px;line-height:1;background:radial-gradient(circle at 35% 30%,#4f7358,#1b2f22);box-shadow:inset 0 0 0 1px #ffffff22}
+.stat-pill.gem .stat-ico{background:radial-gradient(circle at 35% 30%,#3b7e9c,#10303f)}
+.stat-num{font-weight:900;font-size:17px;color:#fff;line-height:1;white-space:nowrap}
+.stat-num small{font-size:11px;font-weight:700;color:#b9cbb0;margin-left:2px}
+.stat-sub{margin-left:auto;font-size:11px;font-weight:800;color:var(--gold);white-space:nowrap}
+.stat-pill.gem .stat-num{color:#9fe3ff}
+.pill-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0006}
+.topbar .settings-button{width:40px;height:40px;flex:none}
+
+/* Box summon di dalam papan */
+.cell.gen{background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);border:1px solid #e9d99c77;cursor:pointer}
+.cell.gen[data-gen=nature]{background:radial-gradient(circle,#9fd48a,#3f7a45 70%,#173a22);border-color:#b4dc9877}
+.cell.gen[data-gen=dark]{background:radial-gradient(circle,#8a62b0,#4a2f68 70%,#1f1230);border-color:#c9a8e877}
+.cell.gen:active{filter:brightness(1.18)}
+.cell.gen .gen-thumb{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.cell.gen .gen-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cell.gen .fallback{font-size:11.5cqw;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 3px #0007)}
+.cell.gen.shaking .gen-thumb{animation:boxShake .4s ease}
 .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .box-card{min-width:0;border:0;border-radius:16px;padding:0;background:none;color:var(--text);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .box-card:active{transform:scale(.97)}
@@ -250,16 +272,18 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 <!-- ===== GAME ===== -->
 <main class="game hidden" id="gameScreen">
 
-<section class="energy-panel">
- <div class="energy-top">
-  <span class="regen-top"><span class="regen-icons">🍀⚡</span><span id="regenText">Penuh</span></span>
-  <div style="display:flex;align-items:center;gap:10px">
-   <span class="coin-chip" id="coinChip">💎 <b id="coinText">0</b></span>
-   <span class="energy-number" id="energyNumber"><span id="energyText">500</span> / 500</span>
-   <button class="settings-button" id="settingsBtn">⚙️</button>
-  </div>
+<section class="topbar">
+ <div class="stat-pill energy">
+  <span class="stat-ico">⚡</span>
+  <span class="stat-num" id="energyNumber"><b id="energyText">500</b><small>/500</small></span>
+  <span class="stat-sub" id="regenText">Penuh</span>
+  <div class="pill-bar"><div id="energyBar"></div></div>
  </div>
- <div class="energy-bar"><div id="energyBar"></div></div>
+ <div class="stat-pill gem" id="coinChip">
+  <span class="stat-ico">💎</span>
+  <span class="stat-num"><b id="coinText">0</b></span>
+ </div>
+ <button class="settings-button" id="settingsBtn" aria-label="Pengaturan">⚙️</button>
 </section>
 
 
@@ -269,43 +293,12 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
  <div class="board" id="board"></div>
 </section>
 
-<!-- Klik box langsung untuk summon -->
-<section class="boxes">
- <button class="box-card" id="beastBox" data-type="beast">
-  <span class="box-thumb">
-   <span class="cooldown-veil"></span>
-   <img src="assets/box-beast.png" alt="Beast Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-   <span class="fallback" style="display:none">🐲</span>
-  </span>
-  <span class="box-name">Beast Box</span>
-  <span class="box-quota" id="beastQuota" hidden>70 / 70</span>
- </button>
-
- <button class="box-card" id="natureBox" data-type="nature">
-  <span class="box-thumb">
-   <span class="cooldown-veil"></span>
-   <img src="assets/box-nature.png" alt="Nature Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-   <span class="fallback" style="display:none">🌿</span>
-  </span>
-  <span class="box-name">Nature Box</span>
-  <span class="box-quota" id="natureQuota" hidden>70 / 70</span>
- </button>
-
- <button class="box-card" id="darkBox" data-type="dark">
-  <span class="box-thumb">
-   <span class="cooldown-veil"></span>
-   <img src="assets/box-dark.png" alt="Dark Box" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-   <span class="fallback" style="display:none">👻</span>
-  </span>
-  <span class="box-name">Dark Box</span>
-  <span class="box-quota" id="darkQuota" hidden>70 / 70</span>
- </button>
-</section>
+<!-- Box Beast/Nature/Dark kini berada di dalam papan: ketuk untuk summon -->
 
 <div class="stats">
  <span>Summon: <strong id="summonCount">0</strong></span>
  <span>Merge: <strong id="mergeCount">0</strong></span>
- <span>🌱 <strong id="boardCount">0/42</strong></span>
+ <span>🌱 <strong id="boardCount">0/39</strong></span>
 </div>
 </main>
 
@@ -548,8 +541,41 @@ function freshBoxes(){
  };
 }
 
+const GEN_EMOJI={beast:"🐲",nature:"🌿",dark:"👻"};
+
+// Letakkan box (generator) di papan bila belum ada. Mengembalikan diamond kompensasi
+// (hanya terjadi bila papan save lama penuh total dan satu objek harus digantikan).
+function placeGens(cells){
+ let bonus=0;
+ const pref=[SIZE-5,SIZE-4,SIZE-3];   // baris paling bawah
+
+ TYPES.forEach((t,i)=>{
+  if(cells.some(c=>c&&c.gen===t))return;
+
+  let slot=pref[i];
+  const occ=cells[slot];
+
+  if(occ){
+   const free=cells.findIndex(c=>!c);
+   if(free>=0){
+    if(!occ.gen)cells[free]=occ;   // pindahkan objek ke kotak kosong
+    else slot=free;                // kotak ini dipakai box lain
+   }else if(occ.gen){
+    slot=cells.findIndex(c=>c&&!c.gen);
+    bonus+=cells[slot].level||0;
+   }else{
+    bonus+=occ.level||0;
+   }
+  }
+
+  cells[slot]={gen:t};
+ });
+
+ return bonus;
+}
+
 function freshState(){
- return {
+ const st={
   energy:MAX_ENERGY,
   lastEnergyAt:Date.now(),
   cells:Array(SIZE).fill(null),
@@ -562,6 +588,8 @@ function freshState(){
   theme:"hutan",
   discovered:[]
  };
+ placeGens(st.cells);
+ return st;
 }
 
 function cleanBox(b){
@@ -596,10 +624,11 @@ function loadGame(){
    boxes.beast=cleanBox({used:d.quotaUsed,cd:d.cooldownUntil});
   }
 
-  return {
+  const st={
    energy:Math.max(0,Math.min(MAX_ENERGY,Number(d.energy)||0)),
    lastEnergyAt:Number(d.lastEnergyAt)||Date.now(),
    cells:rawCells.map(item=>{
+    if(item&&TYPES.includes(item.gen))return {gen:item.gen};
     if(!item||!Number.isFinite(Number(item.level)))return null;
     return {
      type:TYPES.includes(item.type)?item.type:"beast",
@@ -614,6 +643,8 @@ function loadGame(){
    ...cleanThemes(d),
    discovered:cleanDiscovered(d,rawCells)
   };
+  st.coins+=placeGens(st.cells);
+  return st;
  }catch{return freshState();}
 }
 
@@ -666,19 +697,16 @@ function updateBoxUI(){
 
  TYPES.forEach(type=>{
   const b=game.boxes[type];
-  const card=$(type+"Box");
-  const text=$(type+"Quota");
+  const cell=document.querySelector('.cell[data-gen="'+type+'"]');
+  if(!cell)return;
 
-  const veil=card.querySelector(".cooldown-veil");
+  const veil=cell.querySelector(".cooldown-veil");
 
   if(b.cd){
-   const sec=Math.max(0,Math.ceil((b.cd-Date.now())/1000));
-   text.textContent="Cooldown · "+sec+"s";   // tersembunyi (CSS)
-   card.classList.add("cooling");
+   cell.classList.add("cooling");
    syncVeil(veil,b.cd);
   }else{
-   text.textContent=(MAX_SUMMONS-b.used)+" / "+MAX_SUMMONS;   // tersembunyi (CSS)
-   card.classList.remove("cooling");
+   cell.classList.remove("cooling");
    clearVeil(veil);
   }
  });
@@ -752,7 +780,7 @@ function findMergePair(){
  const groups={};
 
  game.cells.forEach((it,i)=>{
-  if(!it||it.level>=maxLevel(it.type))return;
+  if(!it||it.gen||it.level>=maxLevel(it.type))return;
   const key=it.type+":"+it.level;
   (groups[key]=groups[key]||[]).push(i);
  });
@@ -812,7 +840,16 @@ function render(){
    cell.style.setProperty("--hy",(dy/len*6).toFixed(1)+"px");
   }
 
-  if(item){
+  if(item&&item.gen){
+   const t=item.gen;
+   cell.classList.add("gen");
+   cell.dataset.gen=t;
+   if(game.boxes[t].cd)cell.classList.add("cooling");
+   cell.innerHTML=`<span class="gen-thumb"><span class="cooldown-veil"></span>`+
+    `<img src="assets/box-${t}.png" alt="${BOX_NAMES[t]}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`+
+    `<span class="fallback" style="display:none">${GEN_EMOJI[t]}</span></span>`;
+   cell.setAttribute("aria-label",BOX_NAMES[t]);
+  }else if(item){
    const info=getItem(item.type,item.level);
    cell.innerHTML=`<span class="creature">${info.emoji}</span>`;
    cell.setAttribute("aria-label",info.name+" level "+item.level);
@@ -821,11 +858,12 @@ function render(){
   boardEl.appendChild(cell);
  });
 
+ updateBoxUI();
  renderQuests();
 
  $("summonCount").textContent=game.summons;
  $("mergeCount").textContent=game.merges;
- $("boardCount").textContent=game.cells.filter(Boolean).length+"/"+SIZE;
+ $("boardCount").textContent=game.cells.filter(c=>c&&!c.gen).length+"/"+(SIZE-TYPES.length);
 }
 
 /* ---------- Quest ---------- */
@@ -1018,10 +1056,12 @@ function summon(type){
  saveGame();
  render();
 
- const card=$(type+"Box");
- card.classList.remove("shaking");
- void card.offsetWidth;
- card.classList.add("shaking");
+ const card=document.querySelector('.cell[data-gen="'+type+'"]');
+ if(card){
+  card.classList.remove("shaking");
+  void card.offsetWidth;
+  card.classList.add("shaking");
+ }
 
  const rect=$("board").children[slot].getBoundingClientRect();
 
@@ -1045,20 +1085,24 @@ function summon(type){
  },750);
 }
 
-$("beastBox").addEventListener("click",()=>summon("beast"));
-$("natureBox").addEventListener("click",()=>summon("nature"));
-$("darkBox").addEventListener("click",()=>summon("dark"));
 
 /* ---------- Drag and drop ---------- */
 const board=$("board");
 
 function makeGhost(item,from){
- const info=getItem(item.type,item.level);
  const g=document.createElement("div");
  const src=board.children[from];
  const w=src?src.getBoundingClientRect().width:56;
  g.style.fontSize=Math.round(w*.8)+"px";
  g.className="drag-ghost";
+
+ if(item.gen){
+  const px=Math.round(w*.9);
+  g.innerHTML=`<img src="assets/box-${item.gen}.png" alt="" style="width:${px}px;height:${px}px;object-fit:cover;border-radius:12px;display:block" onerror="this.replaceWith(document.createTextNode('${GEN_EMOJI[item.gen]}'))">`;
+  return g;
+ }
+
+ const info=getItem(item.type,item.level);
  g.textContent=info.emoji;   // nanti bisa diganti <img> gambar karakter
  return g;
 }
@@ -1145,6 +1189,12 @@ document.addEventListener("pointerup",event=>{
 
  if(wasDragging&&to>=0&&to!==from){
   moveOrMerge(from,to);
+  return;
+ }
+
+ // ketukan singkat pada box di papan = summon
+ if(!wasDragging&&to===from&&game.cells[from]&&game.cells[from].gen){
+  summon(game.cells[from].gen);
  }
 });
 
@@ -1175,6 +1225,15 @@ function moveOrMerge(from,to){
  if(!b){
   game.cells[to]=a;
   game.cells[from]=null;
+  saveGame();
+  render();
+  return;
+ }
+
+ if(a.gen||b.gen){
+  // box hanya bisa dipindah/ditukar tempat, tidak digabung
+  game.cells[to]=a;
+  game.cells[from]=b;
   saveGame();
   render();
   return;
