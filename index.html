@@ -116,6 +116,26 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 @keyframes hintGlow{0%,100%{box-shadow:0 0 0 1px #f3e08a66,0 0 8px #f3e08a44}50%{box-shadow:0 0 0 2px #f3e08acc,0 0 22px #f3e08aaa}}
 @keyframes hintNudge{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(var(--hx,0px),var(--hy,0px)) scale(1.1)}}
 @media(prefers-reduced-motion:reduce){.cell.hint .creature{animation:none}}
+/* Combo merge: teks kuning bercahaya + cincin cahaya emas */
+.combo-pop{position:fixed;z-index:100002;pointer-events:none;font-weight:900;letter-spacing:1px;white-space:nowrap;color:#ffe45c;-webkit-text-stroke:1px #8a5a00;text-shadow:0 0 8px #fff3a0,0 0 20px #ffb300,0 2px 0 #b36b00;will-change:transform,opacity;transform:translate(-50%,-50%);animation:comboPop var(--cd,1s) cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes comboPop{
+ 0%{opacity:0;transform:translate(-50%,-30%) scale(.2) rotate(-8deg)}
+ 18%{opacity:1;transform:translate(-50%,-70%) scale(1.45) rotate(4deg)}
+ 32%{transform:translate(-50%,-80%) scale(1) rotate(-2deg)}
+ 70%{opacity:1;transform:translate(-50%,-110%) scale(1.08) rotate(0)}
+ 100%{opacity:0;transform:translate(-50%,-190%) scale(.9)}
+}
+.merge-flash.gold{background:#fff0a0;box-shadow:0 0 40px 24px #ffcf33cc,0 0 90px 40px #ffa60066}
+.combo-ring{position:fixed;z-index:9997;pointer-events:none;border-radius:50%;border:3px solid #ffe45c;box-shadow:0 0 18px 4px #ffd23ccc,inset 0 0 18px 2px #ffd23c99;will-change:transform,opacity;animation:comboRing .6s ease-out forwards}
+@keyframes comboRing{from{opacity:1;transform:scale(.2)}to{opacity:0;transform:scale(3.4)}}
+.cell.combo-glow{animation:comboCell .7s ease-out}
+@keyframes comboCell{0%{box-shadow:0 0 0 2px #ffe45c,0 0 28px 6px #ffd23ccc}100%{box-shadow:none}}
+.particle.gold{background:#ffe45c;box-shadow:0 0 12px #ffc400}
+.reduce-motion .combo-pop{animation:comboFade 1s forwards;transform:translate(-50%,-90%)}
+@keyframes comboFade{0%,70%{opacity:1}100%{opacity:0}}
+.reduce-motion .combo-ring,.reduce-motion .merge-flash,.reduce-motion .particle{display:none}
+.reduce-motion .cell.combo-glow{animation:none}
+
 @media(min-width:600px){body{padding:20px}.board{gap:7px}.board-section{padding:13px}.cell{border-radius:14px}}
 @media(max-width:360px){body{padding:8px}.board{gap:5px}.board-section{padding:7px}.cell{border-radius:9px}.box-thumb{width:62px;height:62px}}
 
@@ -335,6 +355,7 @@ html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
  <div class="setting-row"><span>🎵 Musik latar</span><input type="checkbox" id="musicToggle"></div>
  <div class="setting-row"><span>🔔 Sound effect</span><input type="checkbox" id="sfxToggle"></div>
  <div class="setting-row"><span>📳 Getar saat merge</span><input type="checkbox" id="vibrateToggle"></div>
+ <div class="setting-row"><span>✨ Kurangi animasi &amp; efek cahaya</span><input type="checkbox" id="reduceMotionToggle"></div>
  <div class="setting-row"><span>Volume musik</span><input type="range" id="musicVolume" min="0" max="100"></div>
  <div class="setting-row"><span>Volume efek suara</span><input type="range" id="sfxVolume" min="0" max="100"></div>
  <button class="home-btn" id="homeBtn">🏠 Kembali ke Beranda</button>
@@ -1298,6 +1319,7 @@ function moveOrMerge(from,to){
 
  const rect=board.children[to].getBoundingClientRect();
  const nextLevel=a.level+1;
+ const combo=registerComboMerge(a.type,a.level,nextLevel);
 
  game.cells[to]={type:a.type,level:nextLevel};
  game.cells[from]=null;
@@ -1311,19 +1333,29 @@ function moveOrMerge(from,to){
 
  createMergeFlash(
   rect.left+rect.width/2,
-  rect.top+rect.height/2
+  rect.top+rect.height/2,
+  combo>=1
  );
+
+ if(combo>=1){
+  createComboFx(
+   rect.left+rect.width/2,
+   rect.top+rect.height/2,
+   combo,
+   board.children[to]
+  );
+ }
 
  createParticles(
   rect.left+rect.width/2,
   rect.top+rect.height/2,
-  16
+  combo>=1?6:16   // saat combo, partikel emas yang dipakai (lebih hemat)
  );
 
  if(nextLevel>=maxLevel(a.type)){
   victoryFx(a.type,nextLevel,gain);
  }else{
-  mergeSound();
+  mergeSound(combo);
   vibrate(30);
   const nm=getItem(a.type,nextLevel).name;
   showNotice(gain?"📖 Koleksi baru: "+nm+" +"+gain+"💎":"✨ "+nm+" ditemukan!");
@@ -1380,10 +1412,11 @@ function victorySound(){
 }
 
 /* ---------- Efek ---------- */
-function createParticles(x,y,count=10){
+function createParticles(x,y,count=10,gold=false){
+ if(audioSettings.reduceMotion)return;
  for(let i=0;i<count;i++){
   const p=document.createElement("div");
-  p.className="particle";
+  p.className="particle"+(gold?" gold":"");
   p.style.left=x+"px";
   p.style.top=y+"px";
   p.style.setProperty("--x",(Math.random()-.5)*130+"px");
@@ -1394,9 +1427,49 @@ function createParticles(x,y,count=10){
  }
 }
 
-function createMergeFlash(x,y){
+// Efek combo: teks kuning bercahaya, cincin emas, partikel emas.
+// Makin tinggi combo, makin besar teks dan makin ramai efeknya.
+function createComboFx(x,y,combo,cellEl){
+ const n=combo+1;
+ const power=Math.min(combo,8);
+
+ // teks "COMBO xN"
+ const t=document.createElement("div");
+ t.className="combo-pop";
+ t.textContent="COMBO x"+n;
+ t.style.fontSize=(17+power*2.5)+"px";
+ t.style.setProperty("--cd",(.95+power*.04)+"s");
+ const margin=70;
+ t.style.left=Math.max(margin,Math.min(window.innerWidth-margin,x))+"px";
+ t.style.top=Math.max(90,y)+"px";
+ document.body.appendChild(t);
+ setTimeout(()=>t.remove(),1500);
+
+ // cincin cahaya
+ const ring=document.createElement("div");
+ ring.className="combo-ring";
+ const size=38+power*4;
+ ring.style.width=size+"px";
+ ring.style.height=size+"px";
+ ring.style.left=(x-size/2)+"px";
+ ring.style.top=(y-size/2)+"px";
+ document.body.appendChild(ring);
+ setTimeout(()=>ring.remove(),650);
+
+ // sel menyala emas
+ if(cellEl){
+  cellEl.classList.remove("combo-glow");
+  void cellEl.offsetWidth;
+  cellEl.classList.add("combo-glow");
+ }
+
+ createParticles(x,y,8+power*2,true);
+}
+
+function createMergeFlash(x,y,gold=false){
+ if(audioSettings.reduceMotion)return;
  const f=document.createElement("div");
- f.className="merge-flash";
+ f.className="merge-flash"+(gold?" gold":"");
  f.style.width="35px";
  f.style.height="35px";
  f.style.left=(x-17)+"px";
@@ -1418,7 +1491,9 @@ const defaultAudio={
  sfx:true,
  musicVolume:40,
  sfxVolume:65,
- vibrate:true
+ vibrate:true,
+ // awalnya mengikuti pengaturan perangkat (kalau ada), bisa diubah di menu Pengaturan
+ reduceMotion:!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)
 };
 
 function loadAudioSettings(){
@@ -1443,6 +1518,13 @@ function saveAudioSettings(){
 $("musicToggle").checked=!!audioSettings.music;
 $("sfxToggle").checked=!!audioSettings.sfx;
 $("vibrateToggle").checked=!!audioSettings.vibrate;
+$("reduceMotionToggle").checked=!!audioSettings.reduceMotion;
+
+// Mode kurangi animasi: matikan kilatan, partikel, cincin & goyangan combo
+function applyMotionSetting(){
+ document.body.classList.toggle("reduce-motion",!!audioSettings.reduceMotion);
+}
+applyMotionSetting();
 
 function vibrate(pattern){
  if(!audioSettings.vibrate||!navigator.vibrate)return;
@@ -1642,14 +1724,44 @@ function summonSound(){
  setTimeout(()=>tone(1050,.35,.13),180);
 }
 
-function mergeSound(){
+/* ---------- Combo merge berantai ----------
+   Combo = merge yang berurutan naik level dengan cepat
+   (1+1=2, lalu 2+2=3, lalu 3+3=4, ...). Tiap langkah combo
+   menaikkan nada satu tangga (tangga nada mayor).
+   Merge level sama berulang (1+1 lalu 1+1 lagi) TIDAK dihitung. */
+const COMBO_WINDOW=2500; // ms: batas waktu antar merge supaya dianggap beruntun
+const COMBO_SCALE=[0,2,4,5,7,9,11,12,14,16,17,19]; // semitone per langkah combo
+let comboStep=0;
+let comboLastLevel=0;   // level hasil merge sebelumnya
+let comboLastType=null;
+let comboLastTime=0;
+
+// Dipanggil tiap merge berhasil. Mengembalikan langkah combo (0 = merge biasa).
+function registerComboMerge(type,fromLevel,toLevel){
+ const now=performance.now();
+ const chained=
+  comboLastType===type &&
+  fromLevel===comboLastLevel &&          // memakai level hasil merge sebelumnya
+  (now-comboLastTime)<=COMBO_WINDOW;
+
+ comboStep=chained?Math.min(comboStep+1,COMBO_SCALE.length-1):0;
+ comboLastType=type;
+ comboLastLevel=toLevel;
+ comboLastTime=now;
+ return comboStep;
+}
+
+function mergeSound(step=0){
  initAudio();
  if(!audioContext||!audioSettings.sfx)return;
 
- tone(400,.22,.22);
- setTimeout(()=>tone(620,.25,.2),80);
- setTimeout(()=>tone(880,.35,.2),160);
- setTimeout(()=>tone(1200,.45,.13),250);
+ // makin tinggi combo, makin tinggi nadanya
+ const r=Math.pow(2,COMBO_SCALE[Math.min(step,COMBO_SCALE.length-1)]/12);
+
+ tone(400*r,.22,.22);
+ setTimeout(()=>tone(620*r,.25,.2),80);
+ setTimeout(()=>tone(880*r,.35,.2),160);
+ setTimeout(()=>tone(1200*r,.45,.13),250);
 }
 
 function playPluck(freq,t){
@@ -1986,6 +2098,12 @@ $("vibrateToggle").addEventListener("change",e=>{
  audioSettings.vibrate=e.target.checked;
  saveAudioSettings();
  if(audioSettings.vibrate)vibrate(40);   // contoh getaran
+});
+
+$("reduceMotionToggle").addEventListener("change",e=>{
+ audioSettings.reduceMotion=e.target.checked;
+ applyMotionSetting();
+ saveAudioSettings();
 });
 
 $("musicVolume").addEventListener("input",e=>{
