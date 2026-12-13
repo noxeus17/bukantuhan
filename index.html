@@ -76,6 +76,9 @@ body{margin:0;min-height:100vh;padding:12px;color:var(--text);font-family:Inter,
 .cell.gen .gen-thumb img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .cell.gen .fallback{font-size:11.5cqw;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 3px #0007)}
 .cell.gen.shaking .gen-thumb{animation:boxShake .4s ease}
+.gen-bolt{position:absolute;z-index:2;right:.4cqw;bottom:.4cqw;width:9.5cqw;height:9.5cqw;display:block;pointer-events:none;filter:drop-shadow(0 1px 2px #000b) drop-shadow(0 0 3px #5fd4ff99)}
+.gen-bolt svg{width:100%;height:100%;display:block}
+.cell.gen .cooldown-veil{z-index:3}
 .boxes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .box-card{min-width:0;border:0;border-radius:16px;padding:0;background:none;color:var(--text);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .box-card:active{transform:scale(.97)}
@@ -187,7 +190,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 .theme-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .theme-card{border:1px solid var(--t-line);border-radius:16px;padding:9px;background:linear-gradient(145deg,var(--t-pa),var(--t-pb));display:flex;flex-direction:column;gap:8px}
 .theme-card.active{border-color:#f3e08a;box-shadow:0 0 14px #f3e08a44}
-.theme-swatch{border-radius:12px;padding:7px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.theme-swatch{border-radius:12px;padding:7px;display:grid;grid-template-columns:repeat(3,1fr);gap:0;overflow:hidden}
 .theme-swatch i{aspect-ratio:1;border-radius:6px;display:block}
 .theme-name{font-size:13px;font-weight:800;color:#f0e5bd;text-align:center}
 .theme-btn{border:0;border-radius:12px;padding:9px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;background:#3a5a3d;color:#f1f5e9;touch-action:manipulation}
@@ -203,6 +206,23 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 .settings-head .settings-title{margin:0}
 .close-btn{width:30px;height:30px;border-radius:50%;border:1px solid #ffffff30;background:#00000030;color:#fff;font-size:14px;cursor:pointer}
 .home-btn{width:100%;margin-top:8px;padding:12px;border-radius:12px;border:1px solid #e8d69d55;background:#3a5a3d;color:#f3e9c0;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+
+/* ===== Papan rapat ala catur (2 warna selang-seling dari aksen tema) ===== */
+.board-section{padding:3px;border-radius:16px}
+.board{--cols:7;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:0;border-radius:13px;overflow:hidden}
+.cell{border:0;border-radius:0}
+.board .cell.c0{background:var(--t-ca)}
+.board .cell.c1{background:var(--t-pa);background:color-mix(in srgb,var(--t-ca) 84%,var(--t-acc) 16%)}
+.creature,.cell.gen .fallback{font-size:calc(100cqw / var(--cols) * .66)}
+.board .cell.drag-over{border:0;transform:none;background:var(--t-over);box-shadow:inset 0 0 0 3px var(--t-acc)}
+.board .cell.summoning{border:0;box-shadow:inset 0 0 0 2px #b8e9a0,inset 0 0 18px #a5e58c99}
+.board .cell.hint{border:0}
+.board .cell.gen{border:0}
+.board .cell.gen .gen-thumb{inset:2px;border-radius:12px;overflow:hidden;background:radial-gradient(circle,#d5bd7d,#71834e 70%,#354632);box-shadow:inset 0 0 0 1px #e9d99c77}
+.board .cell.gen[data-gen=nature] .gen-thumb{background:radial-gradient(circle,#9fd48a,#3f7a45 70%,#173a22);box-shadow:inset 0 0 0 1px #b4dc9877}
+.board .cell.gen[data-gen=dark] .gen-thumb{background:radial-gradient(circle,#8a62b0,#4a2f68 70%,#1f1230);box-shadow:inset 0 0 0 1px #c9a8e877}
+.gen-bolt{width:calc(100cqw / var(--cols) * .5);height:calc(100cqw / var(--cols) * .5);right:1px;bottom:1px}
+@media(min-width:600px){.board-section{padding:4px}.board{border-radius:15px}}
 </style>
 </head>
 <body>
@@ -386,9 +406,9 @@ function maxLevel(type){
 const MAX_ENERGY=500;
 const REGEN_TIME=15000;
 const REGEN_AMOUNT=2;   // energi yang terisi tiap REGEN_TIME
-const COLS=6;
-const ROWS=7;
-const SIZE=COLS*ROWS;   // papan 6 x 7 = 42 kotak
+const COLS=7;
+const ROWS=9;
+const SIZE=COLS*ROWS;   // papan 7 x 9 = 63 kotak (3 dipakai box)
 const HINT_DELAY=10000; // diam sekian ms -> pasangan yang bisa digabung menyala
 // peluang level benda yang keluar dari box (sisanya otomatis level 3)
 const LEVEL1_CHANCE=0.70;
@@ -547,7 +567,8 @@ const GEN_EMOJI={beast:"🐲",nature:"🌿",dark:"👻"};
 // (hanya terjadi bila papan save lama penuh total dan satu objek harus digantikan).
 function placeGens(cells){
  let bonus=0;
- const pref=[SIZE-5,SIZE-4,SIZE-3];   // baris paling bawah
+ const start=Math.floor((COLS-3)/2);
+ const pref=[0,1,2].map(i=>SIZE-COLS+start+i);   // tiga kotak tengah di baris paling bawah
 
  TYPES.forEach((t,i)=>{
   if(cells.some(c=>c&&c.gen===t))return;
@@ -586,7 +607,8 @@ function freshState(){
   coins:0,
   themes:["hutan"],
   theme:"hutan",
-  discovered:[]
+  discovered:[],
+  cols:COLS
  };
  placeGens(st.cells);
  return st;
@@ -606,13 +628,27 @@ function loadGame(){
   if(!d||!Array.isArray(d.cells))return freshState();
 
   let rawCells=d.cells;
-  if(rawCells.length===25){
-   // save lama (papan 5x5) -> pindahkan ke papan baru tanpa mengubah posisi baris/kolom
+  // save lama bisa berukuran lain (5x5, 6x7, ...): pindahkan per baris/kolom tanpa mengubah posisinya
+  const oldCols=Number(d.cols)||(rawCells.length===25?5:6);
+  if(rawCells.length%oldCols!==0)return freshState();
+
+  if(oldCols!==COLS||rawCells.length!==SIZE){
    const moved=Array(SIZE).fill(null);
-   rawCells.forEach((it,i)=>{moved[Math.floor(i/5)*COLS+(i%5)]=it;});
+   const extra=[];
+
+   rawCells.forEach((it,i)=>{
+    if(!it||it.gen)return;   // box ditempatkan ulang di baris paling bawah
+    const r=Math.floor(i/oldCols),c=i%oldCols;
+    if(r<ROWS&&c<COLS)moved[r*COLS+c]=it;
+    else extra.push(it);
+   });
+
+   extra.forEach(it=>{
+    const f=moved.findIndex(x=>!x);
+    if(f>=0)moved[f]=it;
+   });
+
    rawCells=moved;
-  }else if(rawCells.length!==SIZE){
-   return freshState();
   }
 
   let boxes;
@@ -641,7 +677,8 @@ function loadGame(){
    quests:cleanQuests(d.quests),
    coins:Math.max(0,Math.floor(Number(d.coins)||0)),
    ...cleanThemes(d),
-   discovered:cleanDiscovered(d,rawCells)
+   discovered:cleanDiscovered(d,rawCells),
+   cols:COLS
   };
   st.coins+=placeGens(st.cells);
   return st;
@@ -819,6 +856,7 @@ function getItem(type,level){
 }
 
 function render(){
+ $("board").style.setProperty("--cols",COLS);
  updateEnergy();
 
  const boardEl=$("board");
@@ -826,7 +864,7 @@ function render(){
 
  game.cells.forEach((item,index)=>{
   const cell=document.createElement("div");
-  cell.className="cell"+(!item?" empty":"")+(animatedSlot===index?" summoning":"");
+  cell.className="cell c"+(((index%COLS)+Math.floor(index/COLS))%2)+(!item?" empty":"")+(animatedSlot===index?" summoning":"");
   cell.dataset.index=index;
 
   if(hintPair&&hintPair.includes(index)){
@@ -845,7 +883,7 @@ function render(){
    cell.classList.add("gen");
    cell.dataset.gen=t;
    if(game.boxes[t].cd)cell.classList.add("cooling");
-   cell.innerHTML=`<span class="gen-thumb"><span class="cooldown-veil"></span>`+
+   cell.innerHTML=`<span class="gen-thumb"><span class="gen-bolt"><svg viewBox="0 0 24 24"><path d="M14 1.5 4.5 13.6h6.2L9.2 22.5l10.3-13h-6.4z" fill="#34bfff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg></span><span class="cooldown-veil"></span>`+
     `<img src="assets/box-${t}.png" alt="${BOX_NAMES[t]}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">`+
     `<span class="fallback" style="display:none">${GEN_EMOJI[t]}</span></span>`;
    cell.setAttribute("aria-label",BOX_NAMES[t]);
@@ -1098,6 +1136,7 @@ function makeGhost(item,from){
 
  if(item.gen){
   const px=Math.round(w*.9);
+  g.style.position="fixed";
   g.innerHTML=`<img src="assets/box-${item.gen}.png" alt="" style="width:${px}px;height:${px}px;object-fit:cover;border-radius:12px;display:block" onerror="this.replaceWith(document.createTextNode('${GEN_EMOJI[item.gen]}'))">`;
   return g;
  }
@@ -1893,7 +1932,7 @@ function renderShop(){
   }
 
   const cellBg=`linear-gradient(145deg,${t.v.ca},${t.v.cb})`;
-  const cells=[0,1,2,3,4,5].map(n=>`<i style="background:${n===4?t.v.acc:cellBg}"></i>`).join("");
+  const cells=[0,1,2,3,4,5].map(n=>`<i style="border-radius:0;background:${n%2?`color-mix(in srgb,${t.v.ca} 84%,${t.v.acc} 16%)`:t.v.ca}"></i>`).join("");
 
   const card=document.createElement("div");
   card.className="theme-card"+(active?" active":"");
