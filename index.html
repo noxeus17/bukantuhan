@@ -140,6 +140,18 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 .menu-btn.primary{background:linear-gradient(145deg,#d9bf74,#8aa55a);color:#1d2f1f;border-color:#f0e2a255;font-size:19px;padding:18px;box-shadow:0 8px 22px #0005}
 
 .about-list{display:flex;flex-direction:column;gap:11px}
+.coin-chip.prog{color:#f0e5bd;border-color:#f0e5bd44}
+.coll-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}
+.coll-tab{border:1px solid var(--t-line);border-radius:12px;padding:9px 4px;background:#00000030;color:var(--text);font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;touch-action:manipulation}
+.coll-tab.active{background:linear-gradient(145deg,#d9bf74,#8aa55a);color:#1d2f1f;border-color:#f0e2a255}
+.coll-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.coll-card{border:1px solid var(--t-line);border-radius:14px;padding:6px 2px 7px;background:linear-gradient(145deg,var(--t-pa),var(--t-pb));display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.coll-card.locked{background:var(--t-ce)}
+.coll-lv{font-size:9px;font-weight:800;color:#b9cbb0}
+.coll-emoji{font-size:34px;line-height:1.1;filter:drop-shadow(0 3px 3px #0006)}
+.coll-card.locked .coll-emoji{filter:brightness(0);opacity:.3}
+.coll-name{font-size:9px;font-weight:800;color:#f0e5bd;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
+.coll-reward{font-size:9px;font-weight:800;color:#9fe3ff}
 .board-section.victory{animation:victoryBlink .32s ease-in-out 9}
 @keyframes victoryBlink{
  0%,100%{border-color:var(--t-line);box-shadow:0 12px 30px #0004}
@@ -190,6 +202,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
   <div class="home-menu">
    <button class="menu-btn primary" id="playBtn">▶ Play</button>
    <button class="menu-btn" id="shopBtn">🛍️ Shop</button>
+   <button class="menu-btn" id="collectionBtn">📖 Collection</button>
    <button class="menu-btn" id="aboutBtn">ℹ️ About Us</button>
   </div>
  </div>
@@ -205,6 +218,20 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
   <div class="shop-title">🛍️ Shop</div>
   <p class="shop-sub">Tema hanya mengubah warna papan saat bermain. Kumpulkan diamond dari hadiah quest.</p>
   <div class="theme-list" id="shopList"></div>
+ </div>
+</section>
+
+<!-- ===== KOLEKSI ===== -->
+<section class="screen hidden" id="collectionScreen">
+ <div class="shop-inner">
+  <div class="shop-top">
+   <button class="back-btn" id="collectionBack">← Beranda</button>
+   <span class="coin-chip big prog" id="collProgress">📖 0 / 36</span>
+  </div>
+  <div class="shop-title">📖 Collection</div>
+  <p class="shop-sub">Temukan semua objek. Setiap objek yang baru pertama kali ditemukan memberi diamond.</p>
+  <div class="coll-tabs" id="collTabs"></div>
+  <div class="coll-grid" id="collGrid"></div>
  </div>
 </section>
 
@@ -291,6 +318,7 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
  </div>
  <div class="setting-row"><span>🎵 Musik latar</span><input type="checkbox" id="musicToggle"></div>
  <div class="setting-row"><span>🔔 Sound effect</span><input type="checkbox" id="sfxToggle"></div>
+ <div class="setting-row"><span>📳 Getar saat merge</span><input type="checkbox" id="vibrateToggle"></div>
  <div class="setting-row"><span>Volume musik</span><input type="range" id="musicVolume" min="0" max="100"></div>
  <div class="setting-row"><span>Volume efek suara</span><input type="range" id="sfxVolume" min="0" max="100"></div>
  <button class="home-btn" id="homeBtn">🏠 Kembali ke Beranda</button>
@@ -445,6 +473,45 @@ function cleanReward(r){
  return null;
 }
 
+// Daftar objek yang pernah ditemukan ("jenis:level"). Save lama: diisi dari isi papan.
+function cleanDiscovered(d,rawCells){
+ const out=new Set();
+
+ if(Array.isArray(d.discovered)){
+  d.discovered.forEach(k=>{
+   const parts=String(k).split(":");
+   const t=parts[0];
+   const lv=Number(parts[1]);
+   if(TYPES.includes(t)&&Number.isInteger(lv)&&lv>=1&&lv<=maxLevel(t))out.add(t+":"+lv);
+  });
+ }else{
+  rawCells.forEach(it=>{
+   if(!it)return;
+   const t=TYPES.includes(it.type)?it.type:"beast";
+   const top=Math.min(maxLevel(t),Number(it.level)||0);
+   for(let l=1;l<=top;l++)out.add(t+":"+l);
+  });
+ }
+
+ return Array.from(out);
+}
+
+// hadiah diamond saat objek ditemukan pertama kali
+function discoverReward(level){
+ return Math.max(1,Math.ceil(level/2));
+}
+
+// catat penemuan; hasilnya jumlah diamond (0 kalau sudah pernah ditemukan)
+function discover(type,level){
+ const key=type+":"+level;
+ if(game.discovered.includes(key))return 0;
+
+ game.discovered.push(key);
+ const reward=discoverReward(level);
+ game.coins+=reward;
+ return reward;
+}
+
 function cleanThemes(d){
  const owned=Array.isArray(d.themes)?d.themes.filter(id=>THEMES.some(t=>t.id===id)):[];
  if(!owned.includes("hutan"))owned.unshift("hutan");
@@ -492,7 +559,8 @@ function freshState(){
   quests:freshQuests(),
   coins:0,
   themes:["hutan"],
-  theme:"hutan"
+  theme:"hutan",
+  discovered:[]
  };
 }
 
@@ -543,7 +611,8 @@ function loadGame(){
    boxes,
    quests:cleanQuests(d.quests),
    coins:Math.max(0,Math.floor(Number(d.coins)||0)),
-   ...cleanThemes(d)
+   ...cleanThemes(d),
+   discovered:cleanDiscovered(d,rawCells)
   };
  }catch{return freshState();}
 }
@@ -934,7 +1003,9 @@ function summon(type){
  }
 
  game.energy--;
- game.cells[slot]={type,level:randomSummonLevel()};
+ const summonLevel=randomSummonLevel();
+ game.cells[slot]={type,level:summonLevel};
+ const gain=discover(type,summonLevel);
  game.summons++;
  noteActivity();
  box.used++;
@@ -961,6 +1032,12 @@ function summon(type){
  );
 
  summonSound();
+
+ if(gain){
+  showNotice("📖 Koleksi baru: "+getItem(type,summonLevel).name+" +"+gain+"💎");
+  rewardFx({kind:"coin",amount:gain});
+  vibrate([30,40,60]);
+ }
 
  setTimeout(()=>{
   animatedSlot=-1;
@@ -1124,6 +1201,7 @@ function moveOrMerge(from,to){
  game.cells[to]={type:a.type,level:nextLevel};
  game.cells[from]=null;
  game.merges++;
+ const gain=discover(a.type,nextLevel);
 
  saveGame();
  render();
@@ -1142,15 +1220,19 @@ function moveOrMerge(from,to){
  );
 
  if(nextLevel>=maxLevel(a.type)){
-  victoryFx(a.type,nextLevel);
+  victoryFx(a.type,nextLevel,gain);
  }else{
   mergeSound();
-  showNotice("✨ "+getItem(a.type,nextLevel).name+" ditemukan!");
+  vibrate(30);
+  const nm=getItem(a.type,nextLevel).name;
+  showNotice(gain?"📖 Koleksi baru: "+nm+" +"+gain+"💎":"✨ "+nm+" ditemukan!");
  }
+
+ if(gain)rewardFx({kind:"coin",amount:gain});
 }
 
 // Level tertinggi (12) tercapai: bingkai papan berkedip + fanfare kemenangan
-function victoryFx(type,level){
+function victoryFx(type,level,gain){
  const sec=document.querySelector(".board-section");
  if(sec){
   sec.classList.remove("victory");
@@ -1164,7 +1246,8 @@ function victoryFx(type,level){
   .forEach(([x,y])=>createParticles(x,y,16));
 
  victorySound();
- showNotice("🏆 "+getItem(type,level).name+" tercapai! Level maksimum!");
+ vibrate([80,50,80,50,80,50,320]);
+ showNotice("🏆 "+getItem(type,level).name+" tercapai! Level maksimum!"+(gain?" +"+gain+"💎":""));
 }
 
 function victorySound(){
@@ -1233,7 +1316,8 @@ const defaultAudio={
  music:true,
  sfx:true,
  musicVolume:40,
- sfxVolume:65
+ sfxVolume:65,
+ vibrate:true
 };
 
 function loadAudioSettings(){
@@ -1257,6 +1341,19 @@ function saveAudioSettings(){
 
 $("musicToggle").checked=!!audioSettings.music;
 $("sfxToggle").checked=!!audioSettings.sfx;
+$("vibrateToggle").checked=!!audioSettings.vibrate;
+
+function vibrate(pattern){
+ if(!audioSettings.vibrate||!navigator.vibrate)return;
+ try{navigator.vibrate(pattern);}catch(e){}
+}
+
+if(!navigator.vibrate){
+ // perangkat/browser tanpa dukungan getar (mis. iPhone Safari)
+ $("vibrateToggle").disabled=true;
+ $("vibrateToggle").checked=false;
+ $("vibrateToggle").parentElement.querySelector("span").textContent="📳 Getar (tidak didukung perangkat ini)";
+}
 $("musicVolume").value=audioSettings.musicVolume;
 $("sfxVolume").value=audioSettings.sfxVolume;
 
@@ -1614,11 +1711,13 @@ function showScreen(name){
  $("shopScreen").classList.toggle("hidden",name!=="shop");
  $("gameScreen").classList.toggle("hidden",name!=="game");
  $("aboutScreen").classList.toggle("hidden",name!=="about");
+ $("collectionScreen").classList.toggle("hidden",name!=="collection");
 
  closeSettings();
  setMusicMode(name==="game"?"game":"home");
 
  if(name==="shop")renderShop();
+ if(name==="collection")renderCollection();
 
  if(name==="game"){
   noteActivity();
@@ -1635,6 +1734,54 @@ $("shopBtn").addEventListener("click",()=>showScreen("shop"));
 $("shopBack").addEventListener("click",()=>showScreen("home"));
 $("aboutBtn").addEventListener("click",()=>showScreen("about"));
 $("aboutBack").addEventListener("click",()=>showScreen("home"));
+$("collectionBtn").addEventListener("click",()=>showScreen("collection"));
+$("collectionBack").addEventListener("click",()=>showScreen("home"));
+
+/* ---------- Koleksi ---------- */
+let collTab="beast";
+
+function renderCollection(){
+ let total=0,all=0;
+ const tabs=$("collTabs");
+ tabs.innerHTML="";
+
+ TYPES.forEach(t=>{
+  const n=collections[t].filter((_,i)=>game.discovered.includes(t+":"+(i+1))).length;
+  total+=n;
+  all+=collections[t].length;
+
+  const b=document.createElement("button");
+  b.className="coll-tab"+(t===collTab?" active":"");
+  b.dataset.type=t;
+  b.textContent=QUEST_LABEL[t]+" "+n+"/"+collections[t].length;
+  tabs.appendChild(b);
+ });
+
+ $("collProgress").textContent="📖 "+total+" / "+all;
+
+ const grid=$("collGrid");
+ grid.innerHTML="";
+
+ collections[collTab].forEach((it,i)=>{
+  const lv=i+1;
+  const found=game.discovered.includes(collTab+":"+lv);
+  const card=document.createElement("div");
+  card.className="coll-card"+(found?"":" locked");
+  card.innerHTML=
+   `<span class="coll-lv">Lv.${lv}</span>`+
+   `<span class="coll-emoji">${it.emoji}</span>`+
+   `<span class="coll-name">${found?it.name:"???"}</span>`+
+   (found?"":`<span class="coll-reward">+${discoverReward(lv)}💎</span>`);
+  grid.appendChild(card);
+ });
+}
+
+$("collTabs").addEventListener("click",e=>{
+ const b=e.target.closest(".coll-tab");
+ if(!b)return;
+ collTab=b.dataset.type;
+ renderCollection();
+});
 
 /* ---------- About Us: tombol ke game HTML lain ---------- */
 // ISI DI SINI: name = tulisan tombol, url = alamat game (mis. "game2.html" atau "https://...")
@@ -1732,6 +1879,12 @@ $("musicToggle").addEventListener("change",e=>{
 $("sfxToggle").addEventListener("change",e=>{
  audioSettings.sfx=e.target.checked;
  updateAudio();
+});
+
+$("vibrateToggle").addEventListener("change",e=>{
+ audioSettings.vibrate=e.target.checked;
+ saveAudioSettings();
+ if(audioSettings.vibrate)vibrate(40);   // contoh getaran
 });
 
 $("musicVolume").addEventListener("input",e=>{
