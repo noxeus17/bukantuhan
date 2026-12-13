@@ -223,6 +223,9 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 .board .cell.gen[data-gen=dark] .gen-thumb{background:radial-gradient(circle,#8a62b0,#4a2f68 70%,#1f1230);box-shadow:inset 0 0 0 1px #c9a8e877}
 .gen-bolt{width:calc(100cqw / var(--cols) * .5);height:calc(100cqw / var(--cols) * .5);right:1px;bottom:1px}
 @media(min-width:600px){.board-section{padding:4px}.board{border-radius:15px}}
+/* Cegah zoom tak sengaja saat mengetuk cepat */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+.board,.board *,.quests,.quests *{touch-action:none;-webkit-touch-callout:none}
 </style>
 </head>
 <body>
@@ -2026,6 +2029,19 @@ document.addEventListener("visibilitychange",()=>{
   }).catch(()=>{});
  }
 });
+
+/* ---------- Cegah zoom otomatis (double-tap / pinch) ---------- */
+// Ketuk cepat pada box memicu render ulang papan; elemen yang diketuk jadi terlepas dari halaman
+// sehingga browser (terutama iOS Safari) menganggapnya double-tap zoom. Batalkan gesturnya sejak awal.
+board.addEventListener("touchstart",e=>{
+ if(e.cancelable)e.preventDefault();
+},{passive:false});
+
+["gesturestart","gesturechange","gestureend"].forEach(ev=>{
+ document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+});
+
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 
 /* ---------- Jalankan game ---------- */
 applyTheme(game.theme);
