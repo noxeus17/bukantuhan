@@ -139,6 +139,12 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
 .menu-btn:active{transform:scale(.97)}
 .menu-btn.primary{background:linear-gradient(145deg,#d9bf74,#8aa55a);color:#1d2f1f;border-color:#f0e2a255;font-size:19px;padding:18px;box-shadow:0 8px 22px #0005}
 
+.about-list{display:flex;flex-direction:column;gap:11px}
+.board-section.victory{animation:victoryBlink .32s ease-in-out 9}
+@keyframes victoryBlink{
+ 0%,100%{border-color:var(--t-line);box-shadow:0 12px 30px #0004}
+ 50%{border-color:#fff3b0;box-shadow:0 0 0 3px #fff3b0,0 0 44px 14px #ffd54acc,inset 0 0 34px #ffe58a88}
+}
 .shop-inner{padding:2px 2px 20px}
 .shop-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .back-btn{border:1px solid var(--t-line);background:#00000030;color:var(--text);font-family:inherit;font-weight:800;font-size:13px;padding:8px 14px;border-radius:14px;cursor:pointer}
@@ -182,8 +188,9 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
   </div>
 
   <div class="home-menu">
-   <button class="menu-btn primary" id="playBtn">▶ Main</button>
-   <button class="menu-btn" id="shopBtn">🛍️ Toko Tema</button>
+   <button class="menu-btn primary" id="playBtn">▶ Play</button>
+   <button class="menu-btn" id="shopBtn">🛍️ Shop</button>
+   <button class="menu-btn" id="aboutBtn">ℹ️ About Us</button>
   </div>
  </div>
 </section>
@@ -195,9 +202,21 @@ body{background:radial-gradient(ellipse at 50% 0%,var(--t-glow),transparent 55%)
    <button class="back-btn" id="shopBack">← Beranda</button>
    <span class="coin-chip big">💎 <b id="shopCoin">0</b></span>
   </div>
-  <div class="shop-title">🛍️ Toko Tema</div>
+  <div class="shop-title">🛍️ Shop</div>
   <p class="shop-sub">Tema hanya mengubah warna papan saat bermain. Kumpulkan diamond dari hadiah quest.</p>
   <div class="theme-list" id="shopList"></div>
+ </div>
+</section>
+
+<!-- ===== ABOUT US ===== -->
+<section class="screen hidden" id="aboutScreen">
+ <div class="shop-inner">
+  <div class="shop-top">
+   <button class="back-btn" id="aboutBack">← Beranda</button>
+  </div>
+  <div class="shop-title">ℹ️ About Us</div>
+  <p class="shop-sub">Mythic Merge adalah game menggabungkan makhluk ajaib. Mainkan juga game kami yang lain:</p>
+  <div class="about-list" id="aboutList"></div>
  </div>
 </section>
 
@@ -1122,9 +1141,58 @@ function moveOrMerge(from,to){
   16
  );
 
- mergeSound();
+ if(nextLevel>=maxLevel(a.type)){
+  victoryFx(a.type,nextLevel);
+ }else{
+  mergeSound();
+  showNotice("✨ "+getItem(a.type,nextLevel).name+" ditemukan!");
+ }
+}
 
- showNotice("✨ "+getItem(a.type,nextLevel).name+" ditemukan!");
+// Level tertinggi (12) tercapai: bingkai papan berkedip + fanfare kemenangan
+function victoryFx(type,level){
+ const sec=document.querySelector(".board-section");
+ if(sec){
+  sec.classList.remove("victory");
+  void sec.offsetWidth;
+  sec.classList.add("victory");
+  setTimeout(()=>sec.classList.remove("victory"),3000);
+ }
+
+ const r=board.getBoundingClientRect();
+ [[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom],[r.left+r.width/2,r.top+r.height/2]]
+  .forEach(([x,y])=>createParticles(x,y,16));
+
+ victorySound();
+ showNotice("🏆 "+getItem(type,level).name+" tercapai! Level maksimum!");
+}
+
+function victorySound(){
+ initAudio();
+ if(!audioContext||!audioSettings.sfx)return;
+
+ // naik cepat ke nada tinggi
+ [784,988,1175,1568].forEach((f,i)=>{
+  setTimeout(()=>tone(f,.35,.2,"triangle"),i*110);
+ });
+
+ // ledakan akord kemenangan + dasar rendah
+ setTimeout(()=>{
+  tone(2093,1.4,.16,"triangle");
+  tone(1568,1.4,.16,"triangle");
+  tone(1319,1.4,.14,"triangle");
+  tone(1047,1.4,.14,"triangle");
+  tone(523,1.2,.14,"sawtooth");
+  tone(261,1.2,.12,"sawtooth");
+ },480);
+
+ // kilau tinggi seperti kembang api
+ for(let i=0;i<14;i++){
+  setTimeout(()=>tone(2200+Math.random()*1400,.18,.07,"sine"),650+i*95);
+ }
+
+ // penutup tinggi
+ setTimeout(()=>tone(2637,1.1,.15,"triangle"),1750);
 }
 
 /* ---------- Efek ---------- */
@@ -1545,6 +1613,7 @@ function showScreen(name){
  $("homeScreen").classList.toggle("hidden",name!=="home");
  $("shopScreen").classList.toggle("hidden",name!=="shop");
  $("gameScreen").classList.toggle("hidden",name!=="game");
+ $("aboutScreen").classList.toggle("hidden",name!=="about");
 
  closeSettings();
  setMusicMode(name==="game"?"game":"home");
@@ -1564,6 +1633,31 @@ function showScreen(name){
 $("playBtn").addEventListener("click",()=>showScreen("game"));
 $("shopBtn").addEventListener("click",()=>showScreen("shop"));
 $("shopBack").addEventListener("click",()=>showScreen("home"));
+$("aboutBtn").addEventListener("click",()=>showScreen("about"));
+$("aboutBack").addEventListener("click",()=>showScreen("home"));
+
+/* ---------- About Us: tombol ke game HTML lain ---------- */
+// ISI DI SINI: name = tulisan tombol, url = alamat game (mis. "game2.html" atau "https://...")
+const GAME_LINKS=[
+ {name:"Game 1",url:""},
+ {name:"Game 2",url:""},
+ {name:"Game 3",url:""},
+ {name:"Game 4",url:""}
+];
+
+GAME_LINKS.forEach((g,i)=>{
+ const b=document.createElement("button");
+ b.className="menu-btn";
+ b.textContent="🎮 "+g.name;
+ b.addEventListener("click",()=>{
+  if(!g.url){
+   showNotice("Link "+g.name+" belum diisi");
+   return;
+  }
+  window.open(g.url,"_blank","noopener");
+ });
+ $("aboutList").appendChild(b);
+});
 
 /* ---------- Tema & toko ---------- */
 function applyTheme(id){
